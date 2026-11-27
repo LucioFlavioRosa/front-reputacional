@@ -77,11 +77,14 @@ const temaEstrategico: DimensaoDaLente = { chave: 'tema_n2', rotulo: 'Tema estra
 const subtemaN3: DimensaoDaLente = { chave: 'tema_n3', rotulo: 'Subtema (N3)', de: 'temas_n3' };
 const subtemaDoFornecedor: DimensaoDaLente = { chave: 'subtema', rotulo: 'Subtema (fornecedor)', de: 'subtemas' };
 const uf: DimensaoDaLente = { chave: 'uf', rotulo: 'UF', de: 'ufs' };
-const concessionaria: DimensaoDaLente = { chave: 'empresa', rotulo: 'Concessionária', de: 'empresas' };
+//: "EMPRESA", E NÃO "CONCESSIONÁRIA": por pedido (2026-11-25) — nas lentes de
+//: clipping o filtro recorta qualquer empresa citada na matéria, não só
+//: concessionárias de saneamento.
+const empresa: DimensaoDaLente = { chave: 'empresa', rotulo: 'Empresa', de: 'empresas' };
 
 //: ATRIBUTO (N1) E TEMA ESTRATÉGICO (N2) NOS RÁPIDOS DE SOCIEDADE E CLIENTES, por
 //: pedido — logo depois da dimensão própria da lente. A IMPRENSA FICOU ENXUTA,
-//: também por pedido: Concessionária, Tier e Sentimento, nessa ordem; veículo e
+//: também por pedido: Empresa, Tier e Sentimento, nessa ordem; veículo e
 //: temas seguem alcançáveis pela busca inteligente. O servidor oferece a taxonomia
 //: inteira dos dois, então eles aparecem mesmo antes de haver menção ligada.
 //:
@@ -92,7 +95,7 @@ export const FILTROS_DAS_LENTES: Record<
   { rapidos: DimensaoDaLente[]; avancados: DimensaoDaLente[] }
 > = {
   imprensa: {
-    rapidos: [concessionaria, tier, sentimento],
+    rapidos: [empresa, tier, sentimento],
     avancados: [
       { chave: 'veiculo', rotulo: 'Veículo', de: 'veiculos' },
       pilar,
@@ -107,7 +110,7 @@ export const FILTROS_DAS_LENTES: Record<
   //: por subcategorias diferentes do Cadastro de Instituições — mesma
   //: ingestão, mesmas colunas preenchidas.
   mercado: {
-    rapidos: [concessionaria, tier, sentimento],
+    rapidos: [empresa, tier, sentimento],
     avancados: [
       { chave: 'veiculo', rotulo: 'Veículo', de: 'veiculos' },
       pilar,
@@ -122,7 +125,7 @@ export const FILTROS_DAS_LENTES: Record<
     ],
   },
   institucional: {
-    rapidos: [concessionaria, tier, sentimento],
+    rapidos: [empresa, tier, sentimento],
     avancados: [
       { chave: 'veiculo', rotulo: 'Veículo', de: 'veiculos' },
       pilar,
@@ -140,12 +143,12 @@ export const FILTROS_DAS_LENTES: Record<
       temaEstrategico,
       subtemaN3,
       { chave: 'perfil_autor', rotulo: 'Perfil de quem fala', de: 'perfis' },
-      concessionaria,
+      empresa,
     ],
     avancados: [subtemaDoFornecedor, { chave: 'autor', rotulo: 'Autor', de: 'autores' }, uf],
   },
   clientes: {
-    rapidos: [concessionaria, pilar, temaEstrategico],
+    rapidos: [empresa, pilar, temaEstrategico],
     avancados: [subtemaN3, subtemaDoFornecedor, uf],
   },
 };

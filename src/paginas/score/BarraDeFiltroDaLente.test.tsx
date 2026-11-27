@@ -47,7 +47,7 @@ describe('BarraDeFiltroDaLente', () => {
     render(<BarraDeFiltroDaLente lente="sociedade" filtro={{}} definirFiltro={vi.fn()} opcoes={DA_SOCIEDADE} />);
     expect(screen.getByText('Rede')).toBeTruthy();
     expect(screen.getByText('Perfil de quem fala')).toBeTruthy();
-    expect(screen.getByText('Concessionária')).toBeTruthy();
+    expect(screen.getByText('Empresa')).toBeTruthy();
     // O que era do avançado não aparece mais na barra.
     expect(screen.queryByText('Subtema (fornecedor)')).toBeNull();
     expect(screen.queryByRole('button', { name: /Filtro avançado/ })).toBeNull();
@@ -77,13 +77,13 @@ describe('BarraDeFiltroDaLente', () => {
     expect(screen.queryByText('Subtema (N3)')).toBeNull();
   });
 
-  it('Imprensa: Concessionária, Tier e Sentimento, nessa ordem — sem veículo, temas nem atributo', () => {
+  it('Imprensa: Empresa, Tier e Sentimento, nessa ordem — sem veículo, temas nem atributo', () => {
     const { container } = render(
       <BarraDeFiltroDaLente lente="imprensa" filtro={{}} definirFiltro={vi.fn()} opcoes={DA_IMPRENSA} />,
     );
     const texto = container.textContent ?? '';
-    expect(texto.indexOf('Concessionária')).toBeGreaterThanOrEqual(0);
-    expect(texto.indexOf('Concessionária')).toBeLessThan(texto.indexOf('Tier do veículo'));
+    expect(texto.indexOf('Empresa')).toBeGreaterThanOrEqual(0);
+    expect(texto.indexOf('Empresa')).toBeLessThan(texto.indexOf('Tier do veículo'));
     expect(texto.indexOf('Tier do veículo')).toBeLessThan(texto.indexOf('Sentimento'));
     for (const fora of ['Veículo', 'Atributo (N1)', 'Tema estratégico (N2)', 'UF']) {
       expect(screen.queryByText(fora)).toBeNull();
@@ -119,13 +119,13 @@ describe('BarraDeFiltroDaLente', () => {
     expect(gatilho.textContent).toContain('Negativo');
   });
 
-  it('Mercado: os mesmos filtros da Imprensa — Concessionária, Tier e Sentimento', () => {
+  it('Mercado: os mesmos filtros da Imprensa — Empresa, Tier e Sentimento', () => {
     const { container } = render(
       <BarraDeFiltroDaLente lente="mercado" filtro={{}} definirFiltro={vi.fn()} opcoes={DA_IMPRENSA} />,
     );
     const texto = container.textContent ?? '';
-    expect(texto.indexOf('Concessionária')).toBeGreaterThanOrEqual(0);
-    expect(texto.indexOf('Concessionária')).toBeLessThan(texto.indexOf('Tier do veículo'));
+    expect(texto.indexOf('Empresa')).toBeGreaterThanOrEqual(0);
+    expect(texto.indexOf('Empresa')).toBeLessThan(texto.indexOf('Tier do veículo'));
     expect(texto.indexOf('Tier do veículo')).toBeLessThan(texto.indexOf('Sentimento'));
   });
 
@@ -143,8 +143,8 @@ describe('BarraDeFiltroDaLente', () => {
     );
     const texto = container.textContent ?? '';
     //: A MESMA ORDEM DO MERCADO, conferida no teste acima.
-    expect(texto.indexOf('Concessionária')).toBeGreaterThanOrEqual(0);
-    expect(texto.indexOf('Concessionária')).toBeLessThan(texto.indexOf('Tier do veículo'));
+    expect(texto.indexOf('Empresa')).toBeGreaterThanOrEqual(0);
+    expect(texto.indexOf('Empresa')).toBeLessThan(texto.indexOf('Tier do veículo'));
     expect(texto.indexOf('Tier do veículo')).toBeLessThan(texto.indexOf('Sentimento'));
   });
 

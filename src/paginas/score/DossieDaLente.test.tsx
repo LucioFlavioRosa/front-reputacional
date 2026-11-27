@@ -125,12 +125,12 @@ describe.skip('DossieDaLente · bloco Drill down', () => {
 
 describe('DossieDaLente · título da Jornada', () => {
   it.each([
-    ['imprensa', 'Jornada da Imprensa'],
-    ['mercado', 'Jornada do Mercado'],
-    ['sociedade', 'Jornada da Sociedade digital'],
-    ['clientes', 'Jornada dos Clientes'],
-    ['institucional', 'Jornada do Institucional'],
-  ])('na lente %s, o título concorda com o nome: %s', (lente, titulo) => {
+    ['imprensa', 'Lente Imprensa'],
+    ['mercado', 'Lente Mercado'],
+    ['sociedade', 'Lente Sociedade digital'],
+    ['clientes', 'Lente Clientes'],
+    ['institucional', 'Lente Institucional'],
+  ])('na lente %s, o título usa o mesmo nome da aba: %s', (lente, titulo) => {
     montar(lente);
     expect(screen.getByText(titulo)).toBeTruthy();
   });

@@ -189,10 +189,10 @@ export function BuscaDoRadar({
             aberto && termo.trim() && opcoes[emFoco] ? idDaOpcao(emFoco) : undefined
           }
           aria-autocomplete="list"
-          aria-label="Buscar uma lente, veículo, rede, tema ou concessionária"
+          aria-label="Buscar uma lente, veículo, rede, tema ou empresa"
           autoComplete="off"
           value={termo}
-          placeholder="Buscar lente, veículo, rede, tema, concessionária…"
+          placeholder="Buscar lente, veículo, rede, tema, empresa…"
           onFocus={() => {
             carregar();
             definirUsouABusca(true);

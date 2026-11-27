@@ -49,7 +49,7 @@ describe('sugestões do Radar', () => {
 
   it('acha sem acento e diz de que lente é', () => {
     const [aguas] = filtrarSugestoes(todas, 'aguas');
-    expect(aguas).toMatchObject({ rotulo: 'Águas do Rio', grupo: 'Concessionária', lente: 'clientes' });
+    expect(aguas).toMatchObject({ rotulo: 'Águas do Rio', grupo: 'Empresa', lente: 'clientes' });
   });
 
   it('o mesmo tema em duas lentes vira duas sugestões, como Atributo (N1)', () => {

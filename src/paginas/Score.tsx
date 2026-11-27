@@ -53,9 +53,11 @@ import { navegarNoDrill, useEnderecoDoDrill } from '@/paginas/score/consulta/use
 import { BarraDivergentePorItem } from '@/graficos/BarraDivergentePorItem';
 import { RadialDasLentes } from '@/graficos/RadialDasLentes';
 import { Ranking } from '@/graficos/Ranking';
-import { numero } from '@/dominio/formato';
+import { ehMesCorrente, numero } from '@/dominio/formato';
+import { mesPorExtenso } from '@/dominio/jornadaDoIndice';
 import {
   FAIXAS,
+  comClientesNoFim,
   comoDelta,
   corDaFaixa,
   corDaLente,
@@ -76,8 +78,8 @@ const LENTES_DO_SCORE: readonly string[] = [
   'imprensa',
   'mercado',
   'sociedade',
-  'clientes',
   'institucional',
+  'clientes',
 ];
 
 /** A lente do endereço do drill, se ele está ativo e a lente existe. */
@@ -326,7 +328,7 @@ export function Score({
     if (!mes) return Promise.resolve();
     return Promise.all([obterScore(mes), obterSerieDoScore()])
       .then(([carregado, carregada]) => {
-        definirIndice(carregado);
+        definirIndice({ ...carregado, lentes: comClientesNoFim(carregado.lentes) });
         definirSerie(carregada);
         definirErro(null);
       })
@@ -589,6 +591,17 @@ function VisaoGeral({
               >
                 <ChipDeVariacao rotulo="vs. mês anterior" delta={indice.delta_mes} />
                 <ChipDeVariacao rotulo="vs. início da série" delta={indice.delta_inicio} />
+                {/* "MÊS EM ANDAMENTO", por pedido (2026-11-25): a variação de um mês que
+                    ainda não fechou pode ler como definitiva sem este aviso — ela muda
+                    até o mês acabar. */}
+                {ehMesCorrente(indice.mes) ? (
+                  <Chip
+                    rotulo="mês em andamento"
+                    fundo="var(--atencao-bg)"
+                    texto="var(--atencao-fg)"
+                    titulo={`${mesPorExtenso(indice.mes).replace(/^./, (c) => c.toUpperCase())} ainda não terminou — a nota e a variação deste mês podem mudar até o fechamento.`}
+                  />
+                ) : null}
               </div>
 
               <LegendaDasFaixas />

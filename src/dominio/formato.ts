@@ -31,6 +31,13 @@ export function chaveDoMes(iso: string): string {
   return iso.slice(0, 7);
 }
 
+/** `mes` ("2026-11") é o mês civil em curso agora? Por pedido (2026-11-25):
+ *  sinalizar que um número do mês corrente ainda pode mudar — ele só fecha
+ *  no fim do mês, diferente de um mês passado, que já é definitivo. */
+export function ehMesCorrente(mes: string, hoje = new Date()): boolean {
+  return mes === hoje.toISOString().slice(0, 7);
+}
+
 export function rotuloDoMes(chave: string): string {
   const [, mes] = chave.split('-').map(Number);
   return MESES_CURTOS[mes - 1];

@@ -81,15 +81,12 @@ import {
 import { Ranking } from '@/graficos/Ranking';
 import { Rosca } from '@/graficos/Rosca';
 
-//: `de` É A CONTRAÇÃO DO TÍTULO DA JORNADA, que concorda com o nome da lente:
-//: "Jornada da Imprensa", "do Mercado", "dos Clientes". Sem ela, um "da" fixo
-//: escrevia "Jornada da Mercado".
 const LENTES = [
-  { id: 'imprensa', rotulo: 'Imprensa', de: 'da' },
-  { id: 'mercado', rotulo: 'Mercado', de: 'do' },
-  { id: 'sociedade', rotulo: 'Sociedade digital', de: 'da' },
-  { id: 'clientes', rotulo: 'Clientes', de: 'dos' },
-  { id: 'institucional', rotulo: 'Institucional', de: 'do' },
+  { id: 'imprensa', rotulo: 'Imprensa' },
+  { id: 'mercado', rotulo: 'Mercado' },
+  { id: 'sociedade', rotulo: 'Sociedade digital' },
+  { id: 'institucional', rotulo: 'Institucional' },
+  { id: 'clientes', rotulo: 'Clientes' },
 ];
 
 //: AS LENTES QUE TÊM DRILL DOWN (decisão D2 da Consulta em profundidade): a
@@ -138,7 +135,6 @@ export function DossieDaLente({
   const [dossie, definirDossie] = useState<Dossie | null>(null);
   const daLente = LENTES.find((item) => item.id === lente);
   const nomeDaLente = daLente?.rotulo ?? lente;
-  const contracao = daLente?.de ?? 'da';
   const [erro, definirErro] = useState<string | null>(null);
   //: AS OPÇÕES COM A LENTE E O MÊS DE QUE SÃO: assim a tela usa só as que
   //: batem com a lente aberta, sem precisar zerá-las a cada troca — e nunca
@@ -267,10 +263,14 @@ export function DossieDaLente({
       {/* A JORNADA DA LENTE ABRE A ABA, por pedido: o mesmo bloco da Visão
           geral (cartões, janela, pico e vale, frase de cabeçalho), sobre a
           nota DESTA lente — e sem "Comparar com": dentro da lente só se vê a
-          jornada dela. Não segue os filtros acima: é a nota do mês da lente. */}
+          jornada dela. Não segue os filtros acima: é a nota do mês da lente.
+
+          "LENTE X", E NÃO "JORNADA DA/DO X": por pedido (2026-11-25), para
+          usar em toda página o mesmo nome que a aba já usa, em vez de uma
+          segunda nomenclatura só aqui. */}
       <PainelDaJornada
         key={lente}
-        titulo={`Jornada ${contracao} ${nomeDaLente}`}
+        titulo={`Lente ${nomeDaLente}`}
         sujeito={`A lente ${nomeDaLente}`}
         serie={serieDestaLente}
         mes={mes}
@@ -422,6 +422,23 @@ function Conteudo({
       {LENTES_DE_CLIPPING.includes(dossie.codigo) ? null : <Destaque dossie={dossie} />}
       <Evolucao dossie={dossie} aoAprofundarNoMes={aoAprofundarNoMes} />
 
+      {/* N1 › N2 › N3 E O MAPA POR UF, por pedido, no lugar de "Drivers e
+          riscos" e "Temas mais falados": os três níveis da taxonomia lado a
+          lado, que se filtram com um clique, e o termômetro por estado.
+
+          ANTES DO EXPLORADOR DE VEÍCULOS (2026-11-25, por pedido): o tema da
+          matéria vem antes do veículo que a publicou — "Só inverter
+          Atributos com Tier". */}
+      {LENTES_DE_CLIPPING.includes(dossie.codigo) ? (
+        <ExploradorDaLente
+          key={`explorador-${dossie.codigo}-${dossie.mes}`}
+          codigo={dossie.codigo}
+          mes={dossie.mes}
+          filtro={filtro}
+          aoAprofundar={aoAprofundar}
+        />
+      ) : null}
+
       {/* A DIMENSÃO DE VEÍCULO EM UM BLOCO SÓ (23/10/2026, por pedido), no
           molde do Explorador de taxonomia: três painéis que se filtram entre
           si somando no navegador.
@@ -476,18 +493,6 @@ function Conteudo({
       ) : (
         <BlocoAmplo titulo="Drivers e riscos" bloco={dossie.drivers_e_riscos} />
       )}
-      {/* N1 › N2 › N3 E O MAPA POR UF, por pedido, no lugar de "Drivers e
-          riscos" e "Temas mais falados": os três níveis da taxonomia lado a
-          lado, que se filtram com um clique, e o termômetro por estado. */}
-      {LENTES_DE_CLIPPING.includes(dossie.codigo) ? (
-        <ExploradorDaLente
-          key={`explorador-${dossie.codigo}-${dossie.mes}`}
-          codigo={dossie.codigo}
-          mes={dossie.mes}
-          filtro={filtro}
-          aoAprofundar={aoAprofundar}
-        />
-      ) : null}
       {/* CLICÁVEL: a barra de um tema abre o aprofundamento dele, e DENTRO do
           painel a primeira aba é o Subtema — que é onde "Saneamento básico"
           deixa de ser um rótulo e passa a dizer o que aconteceu. */}

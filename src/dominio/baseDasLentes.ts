@@ -12,12 +12,14 @@
 import type { MencaoDaBase, OpcoesDaBase } from '@/api/cliente';
 import { ROTULO_DO_SENTIMENTO, ROTULO_DO_TIER } from '@/dominio/filtrosDasLentes';
 
+//: CLIENTES POR ÚLTIMO, por pedido (2026-11-25): ela ainda não tem fonte de
+//: dado própria, e no meio das outras atrapalha a leitura.
 export const LENTES_DA_BASE = [
   { id: 'imprensa', rotulo: 'Imprensa' },
   { id: 'mercado', rotulo: 'Mercado' },
   { id: 'sociedade', rotulo: 'Sociedade digital' },
-  { id: 'clientes', rotulo: 'Clientes' },
   { id: 'institucional', rotulo: 'Institucional' },
+  { id: 'clientes', rotulo: 'Clientes' },
 ] as const;
 
 export { ROTULO_DO_SENTIMENTO };

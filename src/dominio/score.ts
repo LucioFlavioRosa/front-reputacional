@@ -549,3 +549,13 @@ export function lentesOrdenadas(lentes: LenteDoScore[]): LenteDoScore[] {
   return [...comDado.sort((a, b) => (b.score ?? 0) - (a.score ?? 0)), ...sem];
 }
 
+/** As lentes na ordem de exibição do radar, da lista e da jornada: a mesma
+ *  ordem que o back manda, com Clientes sempre por último — por pedido
+ *  (2026-11-25), ela ainda não tem fonte de dado própria (lê só os canais
+ *  próprios) e atrapalha a leitura no meio das outras quatro. */
+export function comClientesNoFim(lentes: LenteDoScore[]): LenteDoScore[] {
+  const clientes = lentes.filter((lente) => lente.codigo === 'clientes');
+  const outras = lentes.filter((lente) => lente.codigo !== 'clientes');
+  return [...outras, ...clientes];
+}
+
