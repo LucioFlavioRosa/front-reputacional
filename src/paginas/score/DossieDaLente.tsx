@@ -403,7 +403,15 @@ function Conteudo({
   //: onde ele é desenhado. O que sobra na grade segue genérico, por pedido do
   //: cabeçalho deste arquivo: "o servidor diz que gráfico desenhar".
   const painelDeTier1 = dossie.paineis.find((p) => p.titulo === 'Tier do veículo × sentimento');
-  const outrosPaineis = dossie.paineis.filter((p) => p !== painelDeTier1);
+  //: "TEMAS × SENTIMENTO"/"TEMAS × TERMÔMETRO" SAEM DA TELA, não do servidor
+  //: (26/11/2026, por pedido): duplicavam "Temas mais falados" — mesmo dado,
+  //: dois layouts. O backend continua mandando os dois painéis (contrato
+  //: fixo da especificação, `app/api/lentes.py` indexa `paineis[0]`/`[1]`);
+  //: só a tela escolhe não desenhar este aqui.
+  const painelDeTemas = dossie.paineis.find(
+    (p) => p.titulo === 'Temas × sentimento' || p.titulo === 'Temas × termômetro',
+  );
+  const outrosPaineis = dossie.paineis.filter((p) => p !== painelDeTier1 && p !== painelDeTemas);
   //: O RECORTE DO MÊS, SEM DIMENSÃO NENHUMA: o endpoint já responde isso (trilha
   //: vazia, impacto do mês inteiro), e é o que a barra da Evolução pergunta.
   //:
@@ -495,8 +503,17 @@ function Conteudo({
       )}
       {/* CLICÁVEL: a barra de um tema abre o aprofundamento dele, e DENTRO do
           painel a primeira aba é o Subtema — que é onde "Saneamento básico"
-          deixa de ser um rótulo e passa a dizer o que aconteceu. */}
-      {LENTES_DE_CLIPPING.includes(dossie.codigo) ? null : (
+          deixa de ser um rótulo e passa a dizer o que aconteceu.
+
+          SOZINHO, OU DIVIDINDO COM O ÚLTIMO PAINEL QUE SOBROU (por pedido,
+          26/11/2026): na Sociedade digital, a tela parou de desenhar o painel
+          de temas — redundante com este bloco, mesmo dado em dois layouts
+          (ver `painelDeTemas` acima) —, e "Concessionárias com maior
+          repercussão" é o único que sobra em `outrosPaineis`. Os dois cabem
+          lado a lado na mesma largura que os dois painéis ocupavam antes.
+          Uma lente com 2+ painéis sobrando (hoje, Clientes) continua com este
+          bloco cheio, sozinho. */}
+      {LENTES_DE_CLIPPING.includes(dossie.codigo) || outrosPaineis.length === 1 ? null : (
         <BlocoAmplo
           titulo="Temas mais falados"
           bloco={dossie.temas_mais_falados}
@@ -569,16 +586,20 @@ function Conteudo({
       {/* "ONDE ESTÁ A CAUSA" SAIU por pedido (21/10/2026): não vamos mais
           utilizá-lo. O componente continua no código (`OndeEstaACausa`). */}
 
-      {/* O QUE SOBRA DE `dossie.paineis` DEPOIS DO TIER × SENTIMENTO (que já
-          saiu daqui, ver acima): hoje é só "Matriz de relacionamento com
-          jornalistas" na Imprensa, sozinho — por isso a largura inteira, e
-          não mais a `grade--2` que ele dividia com o Tier × Sentimento.
-          `alignItems: 'stretch'` NA GRADE (quando há 2+ painéis, caso de
-          outra lente que venha a ter mais de um aqui): os painéis crescem
-          para a mesma altura, a do mais alto — sem isto, o cartão mais curto
-          para no fim do próprio conteúdo e desalinha com o vizinho sempre
-          que os dois tipos de gráfico não renderizam com a mesma altura por
-          item. */}
+      {/* O QUE SOBRA DE `dossie.paineis` DEPOIS DO TIER × SENTIMENTO E DO
+          PAINEL DE TEMAS (que já saíram daqui, ver acima): na Imprensa hoje é
+          só "Matriz de relacionamento com jornalistas", sozinho — por isso a
+          largura inteira, e não mais a `grade--2` que ele dividia com o Tier ×
+          Sentimento. `alignItems: 'stretch'` NA GRADE (quando há 2+ painéis):
+          os painéis crescem para a mesma altura, a do mais alto — sem isto, o
+          cartão mais curto para no fim do próprio conteúdo e desalinha com o
+          vizinho sempre que os dois tipos de gráfico não renderizam com a
+          mesma altura por item.
+
+          NA SOCIEDADE DIGITAL, O ÚNICO QUE SOBRA DIVIDE COM "TEMAS MAIS
+          FALADOS" (por pedido, 26/11/2026, ver o comentário dele acima) — o
+          mesmo `CartaoDoPainel` dos dois de cima, para ficarem com a cara
+          igual lado a lado, em vez do `BlocoAmplo` de seção cheia. */}
       {outrosPaineis.length > 1 ? (
         <div className="grade grade--2" style={{ gap: 16 }}>
           {outrosPaineis.map((painel, posicao) => (
@@ -589,6 +610,19 @@ function Conteudo({
               aoAprofundar={aoAprofundar}
             />
           ))}
+        </div>
+      ) : outrosPaineis.length === 1 && !LENTES_DE_CLIPPING.includes(dossie.codigo) ? (
+        <div className="grade grade--2" style={{ gap: 16 }}>
+          <CartaoDoPainel
+            painel={dossie.temas_mais_falados}
+            filtro={filtro}
+            aoAprofundar={aoAprofundar}
+          />
+          <CartaoDoPainel
+            painel={outrosPaineis[0]}
+            filtro={filtro}
+            aoAprofundar={aoAprofundar}
+          />
         </div>
       ) : (
         outrosPaineis.map((painel, posicao) => (
