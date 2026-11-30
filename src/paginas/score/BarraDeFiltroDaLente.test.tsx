@@ -77,14 +77,14 @@ describe('BarraDeFiltroDaLente', () => {
     expect(screen.queryByText('Subtema (N3)')).toBeNull();
   });
 
-  it('Imprensa: Empresa, Tier e Sentimento, nessa ordem — sem veículo, temas nem atributo', () => {
+  it('Imprensa: Empresa, Sentimento e Tier, nessa ordem — sem veículo, temas nem atributo', () => {
     const { container } = render(
       <BarraDeFiltroDaLente lente="imprensa" filtro={{}} definirFiltro={vi.fn()} opcoes={DA_IMPRENSA} />,
     );
     const texto = container.textContent ?? '';
     expect(texto.indexOf('Empresa')).toBeGreaterThanOrEqual(0);
-    expect(texto.indexOf('Empresa')).toBeLessThan(texto.indexOf('Tier do veículo'));
-    expect(texto.indexOf('Tier do veículo')).toBeLessThan(texto.indexOf('Sentimento'));
+    expect(texto.indexOf('Empresa')).toBeLessThan(texto.indexOf('Sentimento'));
+    expect(texto.indexOf('Sentimento')).toBeLessThan(texto.indexOf('Tier do veículo'));
     for (const fora of ['Veículo', 'Atributo (N1)', 'Tema estratégico (N2)', 'UF']) {
       expect(screen.queryByText(fora)).toBeNull();
     }
