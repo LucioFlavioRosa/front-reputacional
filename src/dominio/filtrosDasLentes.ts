@@ -95,7 +95,10 @@ export const FILTROS_DAS_LENTES: Record<
   { rapidos: DimensaoDaLente[]; avancados: DimensaoDaLente[] }
 > = {
   imprensa: {
-    rapidos: [empresa, tier, sentimento],
+    //: EMPRESA, SENTIMENTO, TIER — nessa ordem, por pedido (Leva 1, 09/10,
+    //: slide 24). As outras duas lentes de clipping mantêm Tier antes de
+    //: Sentimento; o pedido foi só sobre a tela de Imprensa.
+    rapidos: [empresa, sentimento, tier],
     avancados: [
       { chave: 'veiculo', rotulo: 'Veículo', de: 'veiculos' },
       pilar,
