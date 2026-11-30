@@ -408,6 +408,19 @@ function LinhaDoAutor({
   );
 }
 
+/** A Base das Lentes só aceita 1 valor por dimensão — ao contrário da barra de
+ *  filtro da tela, que agora multi-seleciona (ver `FiltroDaLente`). Usa só o
+ *  primeiro valor escolhido de cada uma; aproximação aceitável pra este
+ *  cruzamento pontual (ver os posts de um autor), não o filtro principal da
+ *  tela. */
+function primeiroValorDeCada(filtro: FiltroDaLente): Record<string, string | undefined> {
+  const escalar: Record<string, string | undefined> = {};
+  for (const [chave, valores] of Object.entries(filtro)) {
+    if (Array.isArray(valores) && valores.length > 0) escalar[chave] = valores[0];
+  }
+  return escalar;
+}
+
 /** Os posts de um autor no recorte — pela Base das Lentes, que já aplica a regra
  *  do diretório e aceita os mesmos filtros da tela. */
 function PostsDoAutor({
@@ -432,7 +445,7 @@ function PostsDoAutor({
     listarMencoesDaBase(codigo, {
       de: `${mes}-01`,
       ate: `${mes}-${String(ultimoDia).padStart(2, '0')}`,
-      filtros: { ...filtro, perfil_autor: cargo, autor },
+      filtros: { ...primeiroValorDeCada(filtro), perfil_autor: cargo, autor },
       tamanho: POSTS_POR_AUTOR,
       ordenacao: '-engajamento',
     })

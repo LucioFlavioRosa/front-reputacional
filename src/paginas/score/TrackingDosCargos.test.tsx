@@ -157,7 +157,7 @@ describe('o Tracking dos cargos dos autores', () => {
       pagina: 1,
       tamanho: 20,
     });
-    montar({ uf: 'Santa Catarina' });
+    montar({ uf: ['Santa Catarina'] });
 
     await waitFor(() => colunaDe('Termômetro por cargo'));
     await userEvent.click(within(colunaDe('Termômetro por cargo')).getByText('Cargo 1'));
