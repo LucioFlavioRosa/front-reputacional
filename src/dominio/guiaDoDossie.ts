@@ -80,8 +80,10 @@ export const GUIA_DO_BLOCO: Record<string, string> = {
     'Ranking dos atributos reputacionais (qualidade do serviço, governança, solidez financeira...) classificados pela Clipei no mês, com o volume positivo, neutro e negativo de cada um. Essa visão mostra qual atributo está puxando a reputação para cima ou para baixo — não só o saldo final que a nota resume.',
   'Temas mais falados':
     'Ranking dos temas mais frequentes nas matérias do mês, no vocabulário da própria Clipei, com o volume positivo, neutro e negativo de cada um. Essa visão mostra sobre o que a imprensa mais falou e se o tom predominante foi favorável ou desfavorável.',
-  /* 'Últimas matérias' saiu em 23/10/2026 com o bloco que ela explicava. A
-     lista continua viva no MODAL de aprofundamento, mas lá o título vem do
-     servidor e o cabeçalho não tem "?" — `RecorteDaLente` desenha
-     `itens_do_recorte` direto, sem consultar este guia. */
+  //: VOLTOU PRA HOME em 27/11/2026 — tinha saído em 23/10/2026 pro modal de
+  //: aprofundamento (ver `RecorteDaLente.tsx`), que continua existindo e
+  //: continua reaproveitando a mesma leitura (`materias_recentes`), só sem
+  //: consultar este guia (o cabeçalho de lá não tem "?").
+  'Últimas matérias':
+    'Lista das matérias mais recentes desta lente no mês — a mesma fonte que forma a nota. Reage ao filtro da tela: com um recorte ativo (tier, veículo, atributo...), mostra só as matérias daquele recorte.',
 };

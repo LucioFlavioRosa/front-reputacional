@@ -131,6 +131,7 @@ function dossieCom(codigo: string): Dossie {
     sinais_da_evolucao: [],
     drivers_e_riscos: bloco({ tipo: 'barras_100', titulo: 'Drivers e riscos' }),
     temas_mais_falados: bloco({ tipo: 'barras_100', titulo: 'Temas mais falados' }),
+    ultimas_materias: bloco({ tipo: 'tabela', titulo: 'Últimas matérias' }),
     fatos: [],
     paineis: [],
     onde_esta_a_causa: [],
@@ -183,8 +184,10 @@ function montar(lente: string) {
  *  bloco tem teste próprio —, afirmar o nome das colunas aqui seria afirmar
  *  texto que esta montagem nunca produz.
  */
-//: 'Últimas matérias' SAIU EM 23/10/2026: o bloco deu lugar ao modal de
-//: aprofundamento, que o clique no Termômetro abre no recorte do veículo.
+//: 'Últimas matérias' NÃO ENTRA AQUI, mesmo de volta à home (27/11/2026):
+//: diferente destes blocos, ela desenha em TODA lente (com lacuna nas que não
+//: têm clipping) — entrar na lista quebraria o teste de "NÃO são desenhados"
+//: logo abaixo, que espera o título ausente em Sociedade e Clientes.
 const OS_BLOCOS = ['Tier do veículo, top veículos e termômetro'];
 
 beforeEach(() => {
@@ -260,32 +263,34 @@ describe('os blocos de veículo do dossiê', () => {
     //: não tinha série mensal medida. Tem — 216 menções em agosto e 111 em
     //: setembro, e a Imprensa cobre exatamente os mesmos dois meses.
     //:
-    //: O QUE ESTE TESTE PRENDE é a coluna clicável, que é a função do gráfico
-    //: que a linha do tempo não tinha: clicar na barra abre o mês. Sem ela, a
-    //: Evolução do Mercado seria só um desenho parecido.
+    //: O QUE ESTE TESTE PRENDE é a coluna com `aria-label`/`tabIndex`, que é a
+    //: moldura do gráfico que a linha do tempo não tem — a linha do tempo
+    //: desenha outra estrutura. Sem isto, a Evolução do Mercado seria só um
+    //: desenho parecido.
     obterDossieDaLente.mockResolvedValue(dossieCom('mercado'));
     const { container } = await montarEAbrir('mercado');
 
     await waitFor(() => expect(screen.getAllByText('Evolução').length).toBeGreaterThan(0));
 
-    //: A COLUNA CLICÁVEL SE RECONHECE PELO `aria-pressed`, e não pelo rótulo do
-    //: mês: o atributo só é posto quando `aoClicarMes` chega ao gráfico
-    //: (`BarrasEmpilhadas.tsx`), então a presença dele É a prova de que a função
-    //: está ligada. O rótulo depende do formatador e o despejo do
-    //: testing-library o trunca, o que fazia o teste falhar por motivo errado.
-    const colunas = container.querySelectorAll('[role="button"][aria-pressed]');
+    //: A COLUNA SE RECONHECE PELO `tabIndex`, e não pelo rótulo do mês: o
+    //: rótulo depende do formatador e o despejo do testing-library o trunca, o
+    //: que fazia o teste falhar por motivo errado. EXCLUI os "?" de ajuda da
+    //: tela (também `tabIndex`+`aria-label`, rótulo fixo "Ajuda"): eles sempre
+    //: estiveram na página, só não entravam na seleção antiga porque ela
+    //: pedia `role="button"][aria-pressed]`, exclusivo do `aoClicarMes`.
+    const colunas = container.querySelectorAll(
+      '[tabindex="0"][aria-label]:not([aria-label="Ajuda"])',
+    );
     expect(colunas.length).toBe(2);
 
-    //: E CLICAR TEM DE ABRIR O MÊS CLICADO, que é a função inteira — a marcação
-    //: sozinha provaria só que o atributo está lá.
-    //:
-    //: A PROVA É A CHAMADA DA ROTA DO APROFUNDAMENTO com o mês: foi assim que
-    //: descobri que o clique já funcionava (o teste quebrou porque
-    //: `obterRecorteDaLente` não estava no mock). Afirmar texto do painel
-    //: dependeria do que ele desenha enquanto carrega.
+    //: CLICAR NÃO ABRE MAIS NADA (27/11/2026, PPT "Considerações Painel KPIs e
+    //: Risck", slide 10): o popup do mês saiu por pedido do cliente — ver
+    //: "Últimas matérias" na home, que passou a mostrar o que o popup mostrava.
+    //: SEM `role="button"`/`aria-pressed`, que só `aoClicarMes` acrescenta —
+    //: a ausência deles É a prova de que a coluna não é mais clicável.
+    expect(container.querySelector('[role="button"][aria-pressed]')).toBeNull();
     await userEvent.click(colunas[1] as HTMLElement);
-    await waitFor(() => expect(obterRecorteDaLente).toHaveBeenCalled());
-    expect(obterRecorteDaLente.mock.calls[0]).toContain('2026-09');
+    expect(obterRecorteDaLente).not.toHaveBeenCalled();
   });
 
   it.each(['imprensa', 'mercado', 'institucional'])(

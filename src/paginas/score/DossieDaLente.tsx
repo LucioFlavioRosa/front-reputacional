@@ -387,10 +387,7 @@ function Conteudo({
   //: filtros da tela. A barra que a pessoa clica no Termômetro conta a fatia
   //: `tier ∩ veículo`, e mandar só o veículo abriria o modal com o veículo
   //: inteiro — outro número que o da barra clicada. Achado da revisão do Codex
-  //: (23/10/2026).
-  //:
-  //: É A MESMA REGRA DE `aoAprofundarNoMes`, logo abaixo: o modal conta o que a
-  //: barra contou. Opcional porque os outros blocos não têm recorte próprio —
+  //: (23/10/2026). Opcional porque os outros blocos não têm recorte próprio —
   //: o deles JÁ é o filtro da tela.
   //: `[valor]`, não `valor` — um clique SUBSTITUI a seleção daquela dimensão
   //: por um array de um item só; só a barra de filtro (pílulas) soma valores
@@ -415,23 +412,23 @@ function Conteudo({
     (p) => p.titulo === 'Temas × sentimento' || p.titulo === 'Temas × termômetro',
   );
   const outrosPaineis = dossie.paineis.filter((p) => p !== painelDeTier1 && p !== painelDeTemas);
-  //: O RECORTE DO MÊS, SEM DIMENSÃO NENHUMA: o endpoint já responde isso (trilha
-  //: vazia, impacto do mês inteiro), e é o que a barra da Evolução pergunta.
-  //:
-  //: O FILTRO DA TELA VAI JUNTO, de propósito: com uma UF escolhida, o gráfico de
-  //: Evolução já desenha só aquela UF — abrir o mês inteiro a partir de uma barra
-  //: que mostra o Rio contaria outro número do que a barra que foi clicada.
-  const aoAprofundarNoMes = (mes: string) =>
-    //: `peloMes` É PARA O TÍTULO: a pessoa clicou num mês, e o painel tem de se
-    //: chamar pelo mês — mesmo quando herda o recorte da tela. Achado de revisão.
-    definirAprofundando({ mes, filtro, peloMes: true });
 
   return (
     <>
       {/* SEM O CARTÃO DA NOTA NAS LENTES DE CLIPPING, por pedido: a Jornada
           do índice, logo acima, já mostra a nota e a variação da lente. */}
       {LENTES_DE_CLIPPING.includes(dossie.codigo) ? null : <Destaque dossie={dossie} />}
-      <Evolucao dossie={dossie} aoAprofundarNoMes={aoAprofundarNoMes} />
+      <Evolucao dossie={dossie} />
+      {/* "ÚLTIMAS MATÉRIAS", logo abaixo do mês — por pedido (PPT "Considerações
+          Painel KPIs e Risck", slide 10): o popup que a coluna da Evolução abria
+          repetia o resto da home; só esta lista era exclusiva dele. Reage ao
+          mesmo filtro da tela, então já nasce filtrável (mesmo slide). */}
+      <BlocoAmplo
+        titulo="Últimas matérias"
+        bloco={dossie.ultimas_materias}
+        filtro={filtro}
+        aoAprofundar={aoAprofundar}
+      />
 
       {/* N1 › N2 › N3 E O MAPA POR UF, por pedido, no lugar de "Drivers e
           riscos" e "Temas mais falados": os três níveis da taxonomia lado a
@@ -830,12 +827,8 @@ function Destaque({ dossie }: { dossie: Dossie }) {
 
 function Evolucao({
   dossie,
-  aoAprofundarNoMes,
 }: {
   dossie: Dossie;
-  /** Clicar numa barra abre o aprofundamento DAQUELE mês — o mesmo painel dos
-   *  outros gráficos, com a conta do mês inteiro em vez de um recorte. */
-  aoAprofundarNoMes: (mes: string) => void;
 }) {
   const { evolucao } = dossie;
 
@@ -849,12 +842,7 @@ function Evolucao({
           ficha={evolucao.ficha}
           ajuda={GUIA_DO_BLOCO[evolucao.titulo]}
         />
-        {/* O CONVITE ESCRITO, por pedido: a coluna já abria o mês, mas nada
-            dizia isso — e o clique é a porta para o N1 › N2 › N3. */}
-        <p className="sem-png sem-impressao" style={{ margin: '0 0 8px', fontSize: 12, color: 'var(--cinza-2)' }}>
-          Clique numa coluna para aprofundar o mês.
-        </p>
-        <Painel bloco={evolucao} fatos={dossie.fatos} aoAprofundarNoMes={aoAprofundarNoMes} />
+        <Painel bloco={evolucao} fatos={dossie.fatos} />
         <QuadroDaEvolucao linhas={dossie.sinais_da_evolucao} />
         <NotaDeFonte ficha={evolucao.ficha} />
 
@@ -906,13 +894,17 @@ function Evolucao({
 /** Um bloco autônomo abaixo da Evolução, no mesmo molde dela (faixa, seção,
  *  cabeçalho, ficha) — mas sem o extra de fatos/sinais, que é só da Evolução.
  *
- *  OS DOIS (Drivers e riscos, Temas mais falados) REAGEM AO MESMO RECORTE da
- *  barra de filtro lá em cima: o servidor já aplica tier/veículo/atributo/tema
- *  em cada consulta, então os dois estreitam juntos quando alguém filtra — é a
- *  mesma régua "do amplo ao específico", não dois drill-downs independentes.
+ *  Drivers e riscos, Temas mais falados e Últimas matérias REAGEM AO MESMO
+ *  RECORTE da barra de filtro lá em cima: o servidor já aplica
+ *  tier/veículo/atributo/tema em cada consulta, então os três estreitam
+ *  juntos quando alguém filtra — é a mesma régua "do amplo ao específico",
+ *  não três drill-downs independentes.
  *
- *  ERAM TRÊS até 23/10/2026: "Últimas matérias" fechava a régua levando-a até
- *  a linha. Ela saiu do corpo do dossiê e virou o modal de aprofundamento. */
+ *  "ÚLTIMAS MATÉRIAS" TINHA SAÍDO em 23/10/2026 pro modal de aprofundamento
+ *  (clicar num mês/veículo), e voltou em 27/11/2026 por pedido do cliente: o
+ *  popup do mês repetia o resto da home, e só esta lista era exclusiva dele
+ *  — ver `RecorteDaLente.tsx`, que continua desenhando a mesma leitura pros
+ *  outros cliques (atributo, tema, tier, veículo). */
 function BlocoAmplo({
   titulo,
   bloco,
@@ -952,7 +944,6 @@ function Painel({
   fatos = [],
   filtro,
   aoAprofundar,
-  aoAprofundarNoMes,
 }: {
   bloco: Bloco;
   fatos?: Dossie['fatos'];
@@ -961,8 +952,6 @@ function Painel({
    *  matérias) desenham sem eles, e continuam só de leitura. */
   filtro?: FiltroDaLente;
   aoAprofundar?: (chave: string, valor: string) => void;
-  /** Só a Evolução usa: clicar na COLUNA de um mês abre o aprofundamento dele. */
-  aoAprofundarNoMes?: (mes: string) => void;
 }) {
   // A DIMENSÃO VEM DO SERVIDOR (`bloco.recorta`). Sem ela — ou sem quem receba
   // o clique — não há clique: uma barra que parece clicável e não é custa mais
@@ -987,10 +976,11 @@ function Painel({
     const porMes = new Map(fatos.map((fato) => [fato.mes, fato]));
     return (
       <BarrasEmpilhadas
-        //: A COLUNA INTEIRA ABRE O MÊS. A faixa colorida não: ela recortaria por
-        //: sentimento, que não é dimensão de recorte desta tela — e um clique que
-        //: às vezes abre o mês e às vezes não faz a pessoa parar de clicar.
-        aoClicarMes={aoAprofundarNoMes}
+        //: SEM `aoClicarMes`, de propósito (27/11/2026): a coluna deixou de
+        //: abrir o modal do mês, por pedido — ver o bloco "Últimas matérias",
+        //: logo abaixo da Evolução, que passou a mostrar o que o popup
+        //: mostrava. O componente continua aceitando o prop (outros usos,
+        //: fora desta tela, continuam abrindo o próprio modal deles).
         colunas={dados.map((linha) => {
           const semClassificacao = comoNumero(linha.sem_classificacao ?? 0);
           const classificadas =

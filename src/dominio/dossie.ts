@@ -152,15 +152,12 @@ export interface Dossie {
   /** Os temas (Subcategoria da Clipei) mais falados do mês. Vazio na lente
    *  interna, que teria o bloco de temas dela lido do CRM. */
   temas_mais_falados: Bloco;
-  /* "ÚLTIMAS MATÉRIAS" SAIU DO DOSSIÊ em 23/10/2026, e o campo sai junto: o
-   * servidor parou de mandá-lo (`DossieSaida`, no mesmo PR). Deixá-lo aqui
-   * prometeria no tipo uma propriedade que a resposta não traz — a promessa
-   * falsa que a remoção dos blocos de veículo, logo acima, veio desfazer.
-   *
-   * O DRILL-DOWN ATÉ A LINHA CONTINUA, noutro lugar: é o MODAL de
-   * aprofundamento que o clique num veículo do Termômetro abre, e ele desenha
-   * `itens_do_recorte` — montado pela MESMA função `materias_recentes` do
-   * back. Saiu o campo do dossiê, não a leitura. */
+  /** "Últimas matérias" — voltou ao dossiê em 27/11/2026 (tinha saído em
+   *  23/10/2026 pro modal de aprofundamento, que continua existindo pros
+   *  outros cliques). Montado pela mesma `materias_recentes` do back, que
+   *  também alimenta `itens_do_recorte` do modal — mesma leitura, dois
+   *  lugares. */
+  ultimas_materias: Bloco;
   fatos: FatoDoDossie[];
   paineis: Bloco[];
   /** As abas de "onde está a causa": o mesmo mês cortado por cada dimensão que
