@@ -140,11 +140,17 @@ export function BuscaDoRadar({
   };
 
   const nomeDaLente = lentes.find((lente) => lente.codigo === lenteAberta)?.nome ?? lenteAberta;
+  //: UM CHIP POR DIMENSÃO, não por valor — com dois veículos marcados, o chip
+  //: soma os dois rótulos ("Folha, Estadão") e o × tira a dimensão inteira,
+  //: igual a antes. Desmarcar só um valor é gesto da própria barra de filtros
+  //: (pílulas), não deste resumo.
   const chips = dimensoesDaLente(lenteAberta)
-    .filter((dimensao) => filtro[dimensao.chave])
+    .filter((dimensao) => (filtro[dimensao.chave]?.length ?? 0) > 0)
     .map((dimensao) => ({
       chave: dimensao.chave,
-      rotulo: `${nomeDaLente} · ${dimensao.rotulo}: ${rotuloDoValor(dimensao, filtro[dimensao.chave] as string)}`,
+      rotulo: `${nomeDaLente} · ${dimensao.rotulo}: ${(filtro[dimensao.chave] ?? [])
+        .map((valor) => rotuloDoValor(dimensao, valor))
+        .join(', ')}`,
     }));
 
   //: NO CABEÇALHO AZUL, como a busca do CRM, quando o cabeçalho reserva o lugar

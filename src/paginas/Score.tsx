@@ -472,7 +472,7 @@ export function Score({
             if (sugestao.lente !== lenteAberta) trocarLente(sugestao.lente);
             definirFiltroDe(
               sugestao.lente,
-              sugestao.filtro ? { [sugestao.filtro.chave]: sugestao.filtro.valor } : {},
+              sugestao.filtro ? { [sugestao.filtro.chave]: [sugestao.filtro.valor] } : {},
             );
             if (aba !== 'lentes') aoTrocarAba('lentes');
           }}

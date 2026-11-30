@@ -304,7 +304,9 @@ function FaixaDoRecorte({
             <CampoSuspenso
               key={dimensao.chave}
               campo={campoDoRefino(dimensao, valores, filtro, aoDescer, aoSubir)}
-              aoLimpar={filtro[dimensao.chave] ? () => aoSubir(dimensao.chave) : undefined}
+              aoLimpar={
+                (filtro[dimensao.chave]?.length ?? 0) > 0 ? () => aoSubir(dimensao.chave) : undefined
+              }
             />
           ))}
         </div>
@@ -322,7 +324,11 @@ function campoDoRefino(
   aoDescer: (chave: string, valor: string) => void,
   aoSubir: (chave: string) => void,
 ): CampoDeFiltro {
-  const valorAtual = filtro[dimensao.chave];
+  //: UM VALOR SÓ, SEMPRE: dentro do painel de aprofundamento, cada degrau da
+  //: trilha é uma dimensão com um único valor (`aoDescer`/`aoSubir` em
+  //: `DossieDaLente.tsx` só gravam array de um item ou `undefined`) — o
+  //: "Refinar" aqui é escolha única, diferente da barra de filtros da tela.
+  const valorAtual = filtro[dimensao.chave]?.[0];
   return {
     chave: dimensao.chave,
     rotulo: dimensao.rotulo,

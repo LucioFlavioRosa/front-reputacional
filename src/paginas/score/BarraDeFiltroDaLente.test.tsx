@@ -68,7 +68,7 @@ describe('BarraDeFiltroDaLente', () => {
     expect(screen.getByText('Subtema (N3)')).toBeTruthy();
     await userEvent.click(screen.getByText('Atributo (N1)'));
     await userEvent.click(screen.getByText('Governança'));
-    expect(definirFiltro).toHaveBeenCalledWith({ tema_n1: 'Governança' });
+    expect(definirFiltro).toHaveBeenCalledWith({ tema_n1: ['Governança'] });
   });
 
   it('Sociedade digital sem menção ligada: os três níveis não aparecem', () => {
@@ -109,10 +109,10 @@ describe('BarraDeFiltroDaLente', () => {
       'Negativo',
     ]);
     await userEvent.click(screen.getByText('Negativo'));
-    expect(definirFiltro).toHaveBeenCalledWith({ sentimento: 'neg' });
+    expect(definirFiltro).toHaveBeenCalledWith({ sentimento: ['neg'] });
 
     rerender(
-      <BarraDeFiltroDaLente lente="imprensa" filtro={{ sentimento: 'neg' }} definirFiltro={definirFiltro} opcoes={DA_IMPRENSA} />,
+      <BarraDeFiltroDaLente lente="imprensa" filtro={{ sentimento: ['neg'] }} definirFiltro={definirFiltro} opcoes={DA_IMPRENSA} />,
     );
     const gatilho = screen.getByRole('button', { name: /Sentimento/ });
     expect(gatilho.style.background).toBe('rgb(255, 92, 96)');
@@ -153,20 +153,35 @@ describe('BarraDeFiltroDaLente', () => {
     render(
       <BarraDeFiltroDaLente
         lente="sociedade"
-        filtro={{ perfil_autor: 'Figura pública' }}
+        filtro={{ perfil_autor: ['Figura pública'] }}
         definirFiltro={definirFiltro}
         opcoes={DA_SOCIEDADE}
       />,
     );
     await userEvent.click(screen.getByText('Rede'));
     await userEvent.click(screen.getByText('Instagram'));
-    expect(definirFiltro).toHaveBeenCalledWith({ perfil_autor: 'Figura pública', veiculo: 'Instagram' });
+    expect(definirFiltro).toHaveBeenCalledWith({ perfil_autor: ['Figura pública'], veiculo: ['Instagram'] });
+  });
+
+  it('escolher um segundo valor na MESMA dimensão soma ao array (multisseleção)', async () => {
+    const definirFiltro = vi.fn();
+    render(
+      <BarraDeFiltroDaLente
+        lente="sociedade"
+        filtro={{ veiculo: ['Instagram'] }}
+        definirFiltro={definirFiltro}
+        opcoes={DA_SOCIEDADE}
+      />,
+    );
+    await userEvent.click(screen.getByText(/^Rede/));
+    await userEvent.click(screen.getByText('Facebook'));
+    expect(definirFiltro).toHaveBeenCalledWith({ veiculo: ['Instagram', 'Facebook'] });
   });
 
   it('escolher de novo o que já está marcado DESMARCA', async () => {
     const definirFiltro = vi.fn();
     render(
-      <BarraDeFiltroDaLente lente="sociedade" filtro={{ veiculo: 'Instagram' }} definirFiltro={definirFiltro} opcoes={DA_SOCIEDADE} />,
+      <BarraDeFiltroDaLente lente="sociedade" filtro={{ veiculo: ['Instagram'] }} definirFiltro={definirFiltro} opcoes={DA_SOCIEDADE} />,
     );
     await userEvent.click(screen.getByText(/^Rede/));
     await userEvent.click(screen.getByText('Instagram'));
@@ -181,7 +196,7 @@ describe('BarraDeFiltroDaLente', () => {
     rerender(
       <BarraDeFiltroDaLente
         lente="sociedade"
-        filtro={{ subtema: 'Falta de água' }}
+        filtro={{ subtema: ['Falta de água'] }}
         definirFiltro={vi.fn()}
         opcoes={DA_SOCIEDADE}
       />,

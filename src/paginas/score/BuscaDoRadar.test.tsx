@@ -96,7 +96,7 @@ describe('BuscaDoRadar', () => {
         mes="2026-06"
         lentes={LENTES}
         lenteAberta="imprensa"
-        filtro={{ veiculo: 'Valor' }}
+        filtro={{ veiculo: ['Valor'] }}
         aoEscolher={vi.fn()}
         aoMudarFiltro={aoMudarFiltro}
       />,

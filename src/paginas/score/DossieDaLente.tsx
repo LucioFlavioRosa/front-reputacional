@@ -392,10 +392,13 @@ function Conteudo({
   //: É A MESMA REGRA DE `aoAprofundarNoMes`, logo abaixo: o modal conta o que a
   //: barra contou. Opcional porque os outros blocos não têm recorte próprio —
   //: o deles JÁ é o filtro da tela.
+  //: `[valor]`, não `valor` — um clique SUBSTITUI a seleção daquela dimensão
+  //: por um array de um item só; só a barra de filtro (pílulas) soma valores
+  //: dentro do array. Ver o comentário no topo de `BarraDeFiltroDaLente.tsx`.
   const aoAprofundar = (chave: string, valor: string, extras?: Partial<FiltroDaLente>) =>
     definirAprofundando({
       mes: dossie.mes,
-      filtro: { ...filtro, ...extras, [chave]: valor },
+      filtro: { ...filtro, ...extras, [chave]: [valor] },
       ultimo: chave,
     });
   //: "TIER DO VEÍCULO × SENTIMENTO" GANHOU LUGAR PRÓPRIO (21/10/2026), fora
@@ -564,7 +567,7 @@ function Conteudo({
           aoDescer={(chave, valor) =>
             definirAprofundando({
               ...aprofundando,
-              filtro: { ...aprofundando.filtro, [chave]: valor },
+              filtro: { ...aprofundando.filtro, [chave]: [valor] },
               ultimo: chave,
               //: DESCER DENTRO DO PAINEL deixa de ser "o mês": o título passa a
               //: nomear o degrau que a pessoa abriu agora.
@@ -966,7 +969,11 @@ function Painel({
   // do que uma que não parece.
   const chave =
     bloco.recorta && aoAprofundar ? (bloco.recorta as keyof FiltroDaLente) : undefined;
-  const recortado = chave && filtro ? filtro[chave] : undefined;
+  const valoresDaChave = chave && filtro ? filtro[chave] : undefined;
+  //: SÓ DESTACA A BARRA COM UM VALOR SÓ MARCADO: com dois ou mais (escolhidos
+  //: na barra de filtro), nenhuma barra sozinha representa mais a seleção que
+  //: as outras.
+  const recortado = valoresDaChave?.length === 1 ? valoresDaChave[0] : undefined;
   const aoRecortar =
     chave && aoAprofundar ? (rotulo: string) => aoAprofundar(chave, rotulo) : undefined;
 

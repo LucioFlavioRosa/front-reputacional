@@ -14,9 +14,10 @@
  *  perfil de quem fala, Clientes por concessionária. A barra só percorre a
  *  tabela — inclusive a ordem fixa dos valores e a cor do sentimento escolhido.
  *
- *  ESCOLHA ÚNICA POR CAMPO, e os campos se somam (E): escolher um veículo não
- *  implica tier nenhum, e clicar numa pílula já escolhida a desmarca — é como o
- *  servidor recebe (`FiltroDaLente`, um valor por campo).
+ *  MULTISSELEÇÃO DENTRO DE CADA CAMPO (OR), e os campos se somam entre si (E):
+ *  marcar dois veículos é "um ou outro"; escolher um veículo não implica tier
+ *  nenhum. Clicar numa pílula já marcada a desmarca — é como o servidor recebe
+ *  (`FiltroDaLente`, um array por campo).
  *
  *  CAMPO SEM OPÇÃO NO MÊS NÃO É DESENHADO: um seletor que abre vazio faz a
  *  pessoa concluir que o dado sumiu, quando a fonte nunca mandou o campo.
@@ -56,27 +57,38 @@ function campoDoMes(mesDaSintese: MesDaSintese): CampoDeFiltro {
 }
 
 /** ATIVO É QUALQUER CAMPO PREENCHIDO, perguntado ao próprio objeto — uma lista
- *  escrita à mão esqueceria o campo acrescentado depois. */
+ *  escrita à mão esqueceria o campo acrescentado depois.
+ *
+ *  `?.length`, e não `Boolean` direto: cada campo é array agora, e um array
+ *  vazio é "truthy" em JS — `Boolean([])` é `true`. */
 function filtroAtivo(filtro: FiltroDaLente): boolean {
-  return Object.values(filtro).some(Boolean);
+  return Object.values(filtro).some((valores) => (valores?.length ?? 0) > 0);
 }
 
-/** Um campo de escolha única: escolher de novo o que já estava ativo DESMARCA. */
+/** Um campo de multisseleção: clicar numa pílula já marcada DESMARCA só ela,
+ *  as outras da mesma dimensão continuam ativas. */
 function campoDa(
   dimensao: DimensaoDaLente,
   valores: string[],
   filtro: FiltroDaLente,
   definirFiltro: (filtro: FiltroDaLente) => void,
 ): CampoDeFiltro {
-  const valorAtual = filtro[dimensao.chave];
+  const selecionados = filtro[dimensao.chave] ?? [];
   return {
     chave: dimensao.chave,
     rotulo: dimensao.rotulo,
+    multiplo: true,
     itens: ordenarValores(dimensao, valores).map((valor) => ({ valor, rotulo: rotuloDoValor(dimensao, valor) })),
-    valorAtual,
-    destaque: valorAtual ? dimensao.destaques?.[valorAtual] : undefined,
-    aoEscolher: (valor) =>
-      definirFiltro({ ...filtro, [dimensao.chave]: valorAtual === valor ? undefined : valor }),
+    selecionados,
+    //: A COR DO GATILHO SÓ COM UM VALOR MARCADO: com dois ou mais, nenhuma das
+    //: cores sozinha representaria a escolha.
+    destaque: selecionados.length === 1 ? dimensao.destaques?.[selecionados[0]] : undefined,
+    aoEscolher: (valor) => {
+      const proximo = selecionados.includes(valor)
+        ? selecionados.filter((v) => v !== valor)
+        : [...selecionados, valor];
+      definirFiltro({ ...filtro, [dimensao.chave]: proximo.length ? proximo : undefined });
+    },
   };
 }
 
@@ -118,7 +130,7 @@ export function BarraDeFiltroDaLente({
               key={dimensao.chave}
               campo={campoDa(dimensao, valores, filtro, definirFiltro)}
               aoLimpar={
-                filtro[dimensao.chave]
+                (filtro[dimensao.chave]?.length ?? 0) > 0
                   ? () => definirFiltro({ ...filtro, [dimensao.chave]: undefined })
                   : undefined
               }

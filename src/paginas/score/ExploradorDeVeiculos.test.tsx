@@ -146,7 +146,7 @@ describe('o Explorador de veículos', () => {
     //: A CHAVE DO TIER, e não o rótulo: é o que a rota do recorte recebe, e é
     //: como a seleção já o guarda.
     expect(aoAprofundar).toHaveBeenCalledWith('veiculo', 'Veículo A', {
-      tier: 'muito_relevante',
+      tier: ['muito_relevante'],
     });
   });
 
@@ -220,7 +220,7 @@ describe('o Explorador de veículos', () => {
 
     //: O FILTRO DA TELA MUDA (outro recorte, outro pedido).
     rerender(
-      <ExploradorDeVeiculos codigo="imprensa" mes="2026-09" filtro={{ sentimento: 'neg' }} aoAprofundar={aoAprofundar} />,
+      <ExploradorDeVeiculos codigo="imprensa" mes="2026-09" filtro={{ sentimento: ['neg'] }} aoAprofundar={aoAprofundar} />,
     );
 
     await waitFor(() => expect(screen.queryByText('Filtrando por')).toBeNull());

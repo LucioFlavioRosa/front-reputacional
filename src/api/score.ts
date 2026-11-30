@@ -385,30 +385,36 @@ export function obterDriversDoScore(mes: string): Promise<DriversDoScore> {
  *  OITO DIMENSÕES, e as quatro últimas vieram do padrão Aegea: perfil do autor,
  *  UF, subtema e autor. Nenhuma é obrigatória; o campo some da URL quando vazio.
  *
- *  ELAS SE EMPILHAM — `{ uf: 'RJ', perfil_autor: 'Figura pública' }` é "figuras
- *  públicas no Rio", e não uma coisa OU a outra. É o nível 3 do pacote, e é o que
- *  faz um link reproduzir o ponto exato do caminho. */
+ *  ELAS SE EMPILHAM — `{ uf: ['RJ'], perfil_autor: ['Figura pública'] }` é
+ *  "figuras públicas no Rio", e não uma coisa OU a outra. É o nível 3 do
+ *  pacote, e é o que faz um link reproduzir o ponto exato do caminho.
+ *
+ *  CADA DIMENSÃO É UM ARRAY — MULTISSELEÇÃO por pedido (27/11/2026): marcar
+ *  dois veículos é "um OU outro" DENTRO da dimensão; o `and` entre dimensões
+ *  diferentes continua (ver comentário acima). Um clique num gráfico (barra,
+ *  bolha) continua SUBSTITUINDO a seleção daquela dimensão por um array de um
+ *  item só — só a barra de filtro soma/tira valores do array. */
 export interface FiltroDaLente {
-  tier?: string;
-  veiculo?: string;
-  atributo?: string;
-  tema?: string;
-  perfil_autor?: string;
-  uf?: string;
-  subtema?: string;
-  autor?: string;
+  tier?: string[];
+  veiculo?: string[];
+  atributo?: string[];
+  tema?: string[];
+  perfil_autor?: string[];
+  uf?: string[];
+  subtema?: string[];
+  autor?: string[];
   /** A concessionária citada, como o fornecedor a nomeia. É a terceira dimensão
    *  prioritária do pacote, e era a única dos dois painéis da lente sem lugar
    *  aqui: clicar na barra de uma concessionária não tinha para onde ir. */
-  empresa?: string;
+  empresa?: string[];
   /** A taxonomia de temas do CRM, pelo nome de cada nível: Pilar (N1), Tema
    *  estratégico (N2) e Subtema (N3). Casam pela menção ligada a um tema do
    *  cadastro — a que só traz o texto do fornecedor não entra. */
-  tema_n1?: string;
-  tema_n2?: string;
-  tema_n3?: string;
+  tema_n1?: string[];
+  tema_n2?: string[];
+  tema_n3?: string[];
   /** O sentimento da menção: `pos`, `neu` ou `neg`. */
-  sentimento?: string;
+  sentimento?: string[];
 }
 
 /** Os valores de tier/veículo/atributo/tema que existem NESTE mês desta
@@ -489,8 +495,14 @@ function paraConsultaDoFiltro(mes: string, filtro?: FiltroDaLente): string {
   //: PERCORRE O OBJETO em vez de listar campo por campo: a lista escrita à mão
   //: era o lugar onde uma dimensão nova se esquecia — a tela mandaria o recorte,
   //: o servidor devolveria o mês inteiro, e nada reclamaria.
-  for (const [chave, valor] of Object.entries(filtro ?? {})) {
-    if (valor) parametros.set(chave, valor);
+  //:
+  //: UM `.append` POR VALOR, e não um `.set` com os valores juntos: é assim que
+  //: o FastAPI lê `list[str] | None` do outro lado — `?tier=T1&tier=T2`, dois
+  //: parâmetros com o mesmo nome, não um valor com separador.
+  for (const [chave, valores] of Object.entries(filtro ?? {})) {
+    for (const valor of valores ?? []) {
+      if (valor) parametros.append(chave, valor);
+    }
   }
   return parametros.toString();
 }

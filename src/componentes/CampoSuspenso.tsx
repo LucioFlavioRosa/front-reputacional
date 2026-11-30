@@ -35,7 +35,16 @@ export function CampoSuspenso({
 }) {
   const [busca, definirBusca] = useState('');
   const destaque = campo.destaque;
-  const escolhido = campo.itens.find((item) => item.valor === campo.valorAtual)?.rotulo;
+  //: MULTISSELEÇÃO COM UM VALOR SÓ MARCADO ainda mostra o rótulo dele (e não
+  //: "· 1") quando o campo pinta o gatilho ou pede `mostrarEscolhido` — é o
+  //: caso do Sentimento da Lente, que virou `multiplo` mas continua querendo
+  //: dizer "Negativo", não uma contagem, enquanto só um estiver marcado.
+  const valorEscolhido = campo.multiplo
+    ? campo.selecionados?.length === 1
+      ? campo.selecionados[0]
+      : undefined
+    : campo.valorAtual;
+  const escolhido = campo.itens.find((item) => item.valor === valorEscolhido)?.rotulo;
 
   //: SÓ FILTRA A LISTA DE ITENS — `aoEscolher`/`selecionados` continuam do
   //: `campo` original, então buscar não muda o que já está marcado.

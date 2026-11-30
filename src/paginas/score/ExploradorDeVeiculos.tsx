@@ -358,7 +358,7 @@ export function ExploradorDeVeiculos({
                       aoAprofundar(
                         'veiculo',
                         veiculo,
-                        selecao.tier ? { tier: selecao.tier } : {},
+                        selecao.tier ? { tier: [selecao.tier] } : {},
                       )
                     }
                     vazio="Nenhuma matéria com veículo neste recorte."

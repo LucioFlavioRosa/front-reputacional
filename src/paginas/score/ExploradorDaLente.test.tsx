@@ -56,9 +56,9 @@ function coluna(titulo: string) {
 
 describe('N1 › N2 › N3 e o mapa por UF', () => {
   it('pede com o filtro da tela e ordena do maior para o menor, com o impacto', async () => {
-    render(<ExploradorDaLente codigo="imprensa" mes="2026-08" filtro={{ tier: 'relevante' }} aoAprofundar={() => {}} />);
+    render(<ExploradorDaLente codigo="imprensa" mes="2026-08" filtro={{ tier: ['relevante'] }} aoAprofundar={() => {}} />);
     await screen.findByRole('heading', { name: 'Atributo (N1)' });
-    expect(obterExploradorDaLente).toHaveBeenCalledWith('imprensa', '2026-08', { tier: 'relevante' });
+    expect(obterExploradorDaLente).toHaveBeenCalledWith('imprensa', '2026-08', { tier: ['relevante'] });
     const n1 = within(coluna('Atributo (N1)')).getAllByRole('button');
     expect(n1.map((b) => b.getAttribute('aria-label')?.split(':')[0])).toEqual(['Clientes', 'Governança']);
     // Clientes: −3 negativo ponderado sobre D = 10 → −15 pontos.
@@ -195,7 +195,7 @@ describe('o revelador e o modal, iguais aos do bloco de veículos', () => {
     //: saem do CADASTRO (`MacroTema.nome` e `Tema.nome`), então casam por
     //: `tema_n2`/`tema_n3`. `subtema` é outra coluna — a da Sociedade.
     const aoAprofundar = vi.fn();
-    render(<ExploradorDaLente codigo="imprensa" mes="2026-08" filtro={{ tier: 'relevante' }} aoAprofundar={aoAprofundar} />);
+    render(<ExploradorDaLente codigo="imprensa" mes="2026-08" filtro={{ tier: ['relevante'] }} aoAprofundar={aoAprofundar} />);
     await screen.findByRole('heading', { name: 'Subtema (N3)' });
 
     await userEvent.click(screen.getByRole('button', { name: /^Clientes:/ }));
@@ -203,8 +203,8 @@ describe('o revelador e o modal, iguais aos do bloco de veículos', () => {
     await userEvent.click(within(coluna('Subtema (N3)')).getByRole('button', { name: /^Tarifa:/ }));
 
     expect(aoAprofundar).toHaveBeenCalledWith('tema_n3', 'Tarifa', {
-      atributo: 'Clientes',
-      tema_n2: 'Atendimento',
+      atributo: ['Clientes'],
+      tema_n2: ['Atendimento'],
     });
   });
 
@@ -238,7 +238,7 @@ describe('o revelador e o modal, iguais aos do bloco de veículos', () => {
       <ExploradorDaLente
         codigo="imprensa"
         mes="2026-08"
-        filtro={{ tier: 'relevante' }}
+        filtro={{ tier: ['relevante'] }}
         aoAprofundar={() => {}}
       />,
     );
@@ -329,8 +329,8 @@ describe('clicar num estado', () => {
     );
 
     expect(aoAprofundar).toHaveBeenCalledWith('uf', 'RJ', {
-      atributo: 'Governança',
-      tema_n2: 'Ética',
+      atributo: ['Governança'],
+      tema_n2: ['Ética'],
     });
   });
 

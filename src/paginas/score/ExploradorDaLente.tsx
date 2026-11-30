@@ -164,8 +164,8 @@ export function ExploradorDaLente({
   //: mesmo defeito que o tier teve no bloco de veículos, e a mesma correção.
   const recorteLocal = (): Partial<FiltroDaLente> => {
     const extras: Partial<FiltroDaLente> = {};
-    if (selecao.n1) extras.atributo = selecao.n1;
-    if (selecao.n2) extras.tema_n2 = selecao.n2;
+    if (selecao.n1) extras.atributo = [selecao.n1];
+    if (selecao.n2) extras.tema_n2 = [selecao.n2];
     return extras;
   };
 

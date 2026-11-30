@@ -100,7 +100,7 @@ function abrir(recorte: Recorte, props: Partial<Parameters<typeof RecorteDaLente
     <RecorteDaLente
       codigo="sociedade"
       mes="2026-06"
-      filtro={{ uf: 'RJ' }}
+      filtro={{ uf: ['RJ'] }}
       aoFechar={vi.fn()}
       aoDescer={vi.fn()}
       aoSubir={vi.fn()}
@@ -274,7 +274,7 @@ describe('RecorteDaLente', () => {
           { chave: 'uf', dimensao: 'UF', valor: 'RJ' },
         ],
       },
-      { filtro: { uf: 'RJ', perfil_autor: 'Cidadão' }, ultimoDegrau: 'perfil_autor' },
+      { filtro: { uf: ['RJ'], perfil_autor: ['Cidadão'] }, ultimoDegrau: 'perfil_autor' },
     );
 
     //: "Cidadão", e não "RJ" — embora "RJ" seja o último da trilha.
@@ -511,12 +511,12 @@ describe('RecorteDaLente', () => {
     /** SENÃO O NÚMERO DO MODAL DISCORDA DO PAINEL: aprofundar num perfil de
      *  dentro de "UF: RJ" é "este perfil, no Rio". Mandar só o perfil mediria o
      *  país. */
-    abrir(DO_RIO, { filtro: { uf: 'RJ', perfil_autor: 'Cidadão' } });
+    abrir(DO_RIO, { filtro: { uf: ['RJ'], perfil_autor: ['Cidadão'] } });
 
     await waitFor(() =>
       expect(obterRecorteDaLente).toHaveBeenCalledWith('sociedade', '2026-06', {
-        uf: 'RJ',
-        perfil_autor: 'Cidadão',
+        uf: ['RJ'],
+        perfil_autor: ['Cidadão'],
       }),
     );
   });
@@ -534,7 +534,7 @@ describe('RecorteDaLente', () => {
           { chave: 'tema_n2', dimensao: 'N2 Tema estratégico', valor: 'Contratos e Regulação' },
         ],
       },
-      { codigo: 'imprensa', filtro: { atributo: 'Governança', tema_n2: 'Contratos e Regulação' }, aoSubir },
+      { codigo: 'imprensa', filtro: { atributo: ['Governança'], tema_n2: ['Contratos e Regulação'] }, aoSubir },
     );
     const remover = await screen.findAllByRole('button', { name: /^Remover / });
     expect(remover.map((botao) => botao.getAttribute('aria-label'))).toEqual([

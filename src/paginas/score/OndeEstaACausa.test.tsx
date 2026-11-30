@@ -106,7 +106,7 @@ describe('OndeEstaACausa', () => {
     /** SEM ISTO O CARTÃO SE CONTRADIZ: com `?uf=RJ` vindo de um link, a tela
      *  mostraria o selo "recorte filtrado" no topo e abriria o cartão na aba de
      *  tema — quem chega pelo link não vê onde o recorte foi aplicado. */
-    render(<OndeEstaACausa abas={ABAS} filtro={{ uf: 'RJ' }} aoAprofundar={vi.fn()} />);
+    render(<OndeEstaACausa abas={ABAS} filtro={{ uf: ['RJ'] }} aoAprofundar={vi.fn()} />);
 
     expect(screen.getByRole('tab', { name: 'UF' }).getAttribute('aria-selected')).toBe('true');
   });
@@ -119,7 +119,7 @@ describe('OndeEstaACausa', () => {
     render(
       <OndeEstaACausa
         abas={ABAS}
-        filtro={{ tema: 'Abastecimento' }}
+        filtro={{ tema: ['Abastecimento'] }}
         aoAprofundar={aoAprofundar}
       />,
     );

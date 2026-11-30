@@ -60,7 +60,10 @@ export function OndeEstaACausa({
 
   const bloco = abas.find((candidata) => candidata.titulo === ativa) ?? abas[0];
   const chave = bloco.recorta ? asChave(bloco.recorta) : undefined;
-  const ativo = chave ? filtro[chave] : undefined;
+  const valoresDaChave = chave ? filtro[chave] : undefined;
+  //: SÓ MARCA COM UM VALOR SÓ: com dois ou mais (multisseleção na barra de
+  //: filtros), nenhuma barra sozinha representa mais a seleção que as outras.
+  const ativo = valoresDaChave?.length === 1 ? valoresDaChave[0] : undefined;
 
   return (
     <Secao
