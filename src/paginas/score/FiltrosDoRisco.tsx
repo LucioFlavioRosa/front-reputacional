@@ -58,6 +58,30 @@ export function FiltrosDoRisco({
 }) {
   const trilha = trilhaDoRecorte(filtro, nomesDoRecorte(opcoes));
 
+  //: AS PARTICULARIDADES TAMBÉM GANHAM DEGRAU NA TRILHA, com o mesmo × dos
+  //: cortes cruzados — sem isso, escolher só uma "Desta base" (ex.:
+  //: Concessionária) não deixava nenhum jeito de tirar o filtro a não ser
+  //: trocar o período. Achado de revisão, 01/12/2026 (PPT "Considerações
+  //: Painel KPIs e Risck", slide 17).
+  const degraus = [
+    ...trilha.map((degrau) => ({
+      ...degrau,
+      aoRemover: () => definirFiltro(semODegrau(filtro, degrau.chave)),
+    })),
+    ...Object.entries(filtro.dimensoes ?? {})
+      .filter(([, valor]) => valor)
+      .map(([chave, valor]) => ({
+        chave,
+        rotulo: opcoes.dimensoes.find((dimensao) => dimensao.chave === chave)?.rotulo ?? chave,
+        valor,
+        aoRemover: () =>
+          definirFiltro({
+            ...filtro,
+            dimensoes: semVazios({ ...(filtro.dimensoes ?? {}), [chave]: '' }),
+          }),
+      })),
+  ];
+
   //: OS CORTES CROSS, na ordem do macro ao micro.
   const cruzados: CampoDeFiltro[] = [];
 
@@ -225,7 +249,7 @@ export function FiltrosDoRisco({
 
           {/* A TRILHA DO RECORTE, na ordem do domínio: dois links do mesmo
               recorte têm de se ler igual. Cada chip tira o seu degrau. */}
-          {trilha.map((degrau) => (
+          {degraus.map((degrau) => (
             <span
               key={degrau.chave}
               style={{
@@ -246,7 +270,7 @@ export function FiltrosDoRisco({
               <button
                 type="button"
                 aria-label={`Remover o filtro ${degrau.rotulo}: ${degrau.valor}`}
-                onClick={() => definirFiltro(semODegrau(filtro, degrau.chave))}
+                onClick={degrau.aoRemover}
                 style={{
                   width: 28,
                   height: 28,
@@ -264,7 +288,7 @@ export function FiltrosDoRisco({
             </span>
           ))}
 
-          {trilha.length > 0 || busca ? (
+          {degraus.length > 0 || busca ? (
             <Botao
               variante="fantasma"
               aoClicar={() => {

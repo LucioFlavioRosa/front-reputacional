@@ -311,6 +311,28 @@ describe('a aba Risk Tracking', () => {
     expect(screen.getByText('sem valor neste corte')).toBeTruthy();
   });
 
+  it('escolher uma "Desta base" ganha o × na trilha E o botão Limpar', async () => {
+    render(<RastreioDeRisco />);
+    await screen.findByText('Desta base');
+
+    //: SEM NENHUM CORTE CRUZADO NEM BUSCA ATIVOS, o "Limpar" não aparecia —
+    //: escolher só uma "Desta base" não deixava nenhum jeito de tirá-la.
+    expect(screen.queryByRole('button', { name: 'Limpar' })).toBeNull();
+
+    await userEvent.click(screen.getByRole('button', { name: /Cargo de quem fala/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'vereador' }));
+
+    expect(screen.getByText('Cargo de quem fala: vereador')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Limpar' })).toBeTruthy();
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Remover o filtro Cargo de quem fala: vereador' }),
+    );
+    expect(screen.queryByText('Cargo de quem fala: vereador')).toBeNull();
+    //: O LIMPAR SOME JUNTO, porque não sobrou nada pra limpar.
+    expect(screen.queryByRole('button', { name: 'Limpar' })).toBeNull();
+  });
+
   it('a VARIAÇÃO escreve o que a cor quer dizer', async () => {
     render(<RastreioDeRisco />);
     await screen.findByText('Variação no mês');
