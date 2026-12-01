@@ -79,6 +79,71 @@ describe('SeletorDeJanela', () => {
     expect(janelaAtual()).toBe('5-7');
     expect(screen.getByRole('button', { name: '3M' }).getAttribute('aria-pressed')).toBe('true');
   });
+
+  //: O ARRASTE DE PONTEIRO NÃO TINHA TESTE (só teclado, acima) — e foi
+  //: reportado (PPT "Considerações Painel KPIs e Risck", slide 18, 25/11/2026)
+  //: que a régua do RiskTracking só arrastava num sentido. A régua de lá e esta
+  //: são o MESMO controle (ver o comentário de `TRILHO`, acima); estes testes
+  //: provam os dois sentidos, nos dois gestos (mover o bloco e redimensionar
+  //: pela alça), pelo ponteiro — não só pelo teclado.
+  it('arrasta o bloco pros dois lados', () => {
+    render(<ComEstado inicial={{ inicio: 2, fim: 5 }} />);
+    const bloco = screen.getByRole('slider', { name: /Janela do gráfico/ });
+    const trilho = bloco.parentElement as HTMLElement;
+    trilho.getBoundingClientRect = () =>
+      ({ width: 800, left: 0, right: 800, top: 0, bottom: 40, height: 40, x: 0, y: 0, toJSON() {} }) as DOMRect;
+
+    //: 8 MESES EM 800px: cada mês vale 100px — os deltas abaixo valem 1 mês.
+    fireEvent.pointerDown(bloco, { clientX: 300, pointerId: 1 });
+    fireEvent.pointerMove(trilho, { clientX: 400, pointerId: 1 });
+    expect(janelaAtual()).toBe('3-6');
+    fireEvent.pointerUp(bloco, { pointerId: 1 });
+
+    fireEvent.pointerDown(bloco, { clientX: 300, pointerId: 1 });
+    fireEvent.pointerMove(trilho, { clientX: 200, pointerId: 1 });
+    expect(janelaAtual()).toBe('2-5');
+    fireEvent.pointerUp(bloco, { pointerId: 1 });
+  });
+
+  it('arrasta cada alça pros dois lados, sem mexer na outra borda', () => {
+    render(<ComEstado inicial={{ inicio: 2, fim: 5 }} />);
+    const inicio = screen.getByRole('slider', { name: 'Início da janela' });
+    const fim = screen.getByRole('slider', { name: 'Fim da janela' });
+    const trilho = inicio.parentElement!.parentElement as HTMLElement;
+    trilho.getBoundingClientRect = () =>
+      ({ width: 800, left: 0, right: 800, top: 0, bottom: 40, height: 40, x: 0, y: 0, toJSON() {} }) as DOMRect;
+
+    fireEvent.pointerDown(inicio, { clientX: 200, pointerId: 1 });
+    fireEvent.pointerMove(trilho, { clientX: 300, pointerId: 1 }); // início +1
+    expect(janelaAtual()).toBe('3-5');
+    fireEvent.pointerUp(inicio, { pointerId: 1 });
+
+    fireEvent.pointerDown(inicio, { clientX: 300, pointerId: 1 });
+    fireEvent.pointerMove(trilho, { clientX: 200, pointerId: 1 }); // início -1
+    expect(janelaAtual()).toBe('2-5');
+    fireEvent.pointerUp(inicio, { pointerId: 1 });
+
+    fireEvent.pointerDown(fim, { clientX: 500, pointerId: 1 });
+    fireEvent.pointerMove(trilho, { clientX: 600, pointerId: 1 }); // fim +1
+    expect(janelaAtual()).toBe('2-6');
+    fireEvent.pointerUp(fim, { pointerId: 1 });
+
+    fireEvent.pointerDown(fim, { clientX: 600, pointerId: 1 });
+    fireEvent.pointerMove(trilho, { clientX: 500, pointerId: 1 }); // fim -1
+    expect(janelaAtual()).toBe('2-5');
+    fireEvent.pointerUp(fim, { pointerId: 1 });
+  });
+
+  it('clicar fora da janela pula pra lá, centralizada no mês clicado', () => {
+    render(<ComEstado inicial={{ inicio: 0, fim: 2 }} />);
+    const bloco = screen.getByRole('slider', { name: /Janela do gráfico/ });
+    const trilho = bloco.parentElement as HTMLElement;
+    trilho.getBoundingClientRect = () =>
+      ({ width: 800, left: 0, right: 800, top: 0, bottom: 40, height: 40, x: 0, y: 0, toJSON() {} }) as DOMRect;
+
+    fireEvent.pointerDown(trilho, { clientX: 750, pointerId: 1 }); // mês 7 (750/100)
+    expect(janelaAtual()).toBe('5-7');
+  });
 });
 
 describe('CartoesDaJanela', () => {
