@@ -131,7 +131,7 @@ function dossieCom(codigo: string): Dossie {
     sinais_da_evolucao: [],
     drivers_e_riscos: bloco({ tipo: 'barras_100', titulo: 'Drivers e riscos' }),
     temas_mais_falados: bloco({ tipo: 'barras_100', titulo: 'Temas mais falados' }),
-    ultimas_materias: bloco({ tipo: 'tabela', titulo: 'Últimas matérias' }),
+    ultimas_materias: bloco({ tipo: 'tabela', titulo: 'Matérias Recentes' }),
     fatos: [],
     paineis: [],
     onde_esta_a_causa: [],

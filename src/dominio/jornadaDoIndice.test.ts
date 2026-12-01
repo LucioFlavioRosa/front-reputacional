@@ -147,21 +147,11 @@ describe('curvaPor', () => {
 });
 
 describe('resumoDa', () => {
-  it('diz o saldo do período, o vale e o pico', () => {
-    expect(resumoDa(SEMESTRE)).toBe(
-      'O índice fecha o período 12 pontos acima de janeiro. ' +
-        'O vale foi março (36) e o pico, junho (58).',
-    );
-  });
-
-  it('diz "abaixo" quando o índice caiu', () => {
-    const caindo = [ponto({ mes: '2026-01', isr: 60 }), ponto({ mes: '2026-02', isr: 45 })];
-    expect(resumoDa(caindo)).toContain('15 pontos abaixo de janeiro');
-  });
-
-  it('o singular de um ponto', () => {
-    const quase = [ponto({ mes: '2026-01', isr: 57 }), ponto({ mes: '2026-02', isr: 58 })];
-    expect(resumoDa(quase)).toContain('1 ponto acima');
+  it('diz o vale e o pico', () => {
+    // A ABERTURA ("o índice fecha X pontos em relação a janeiro") saiu por
+    // pedido (PPT "Considerações Painel KPIs e Risck", slide 22) — não
+    // agregava muita informação. Sobra só o vale/pico.
+    expect(resumoDa(SEMESTRE)).toBe('O vale foi março (36) e o pico, junho (58).');
   });
 
   it('a segunda metade some quando vale e pico caem no mesmo mês', () => {
@@ -171,23 +161,13 @@ describe('resumoDa', () => {
     expect(resumoDa(parada)).not.toContain('e o pico');
   });
 
-  it('NÃO diz "semestre"', () => {
-    // A série cresce a cada mês ingerido; uma frase que afirma seis meses
-    // passa a mentir no sétimo.
-    const ano = Array.from({ length: 12 }, (_, i) =>
-      ponto({ mes: `2026-${String(i + 1).padStart(2, '0')}`, isr: 40 + i }),
-    );
-    expect(resumoDa(ano)).not.toContain('semestre');
-    expect(resumoDa(ano)).toContain('o período');
-  });
-
   it('com um mês só não há jornada para ler', () => {
     expect(resumoDa([ponto({})])).toContain('ainda não há jornada');
   });
 
   it('ignora os meses sem índice', () => {
     const comBuraco = [ponto({ mes: '2026-01', isr: null }), ...SEMESTRE];
-    expect(resumoDa(comBuraco)).toContain('de janeiro');
+    expect(resumoDa(comBuraco)).toBe(resumoDa(SEMESTRE));
   });
 });
 

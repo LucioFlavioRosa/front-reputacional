@@ -24,19 +24,21 @@ const SERIE = [
 ];
 
 describe('fraseDaJanela', () => {
-  it('diz onde está, contra a média, o pico e o vale, e a variação', () => {
+  it('diz onde está, contra a média, o pico e o vale', () => {
+    // "No período, subiu/caiu N pontos" saiu por pedido (PPT "Considerações
+    // Painel KPIs e Risck", slide 22) — a mesma informação já está no card
+    // "Variação no período", ao lado.
     const frase = fraseDaJanela(kpisDaJanela(SERIE));
     // média de 60, 70, 50, 64 = 61
     expect(frase).toBe(
       'O índice está em 64 em abril de 2026, 3 pontos acima da média da janela (61). ' +
-        'O pico foi 70, em fevereiro de 2026, e o vale 50, em março de 2026. No período, subiu 4 pontos.',
+        'O pico foi 70, em fevereiro de 2026, e o vale 50, em março de 2026.',
     );
   });
 
-  it('usa o sujeito pedido e diz "abaixo" e "caiu"', () => {
+  it('usa o sujeito pedido e diz "abaixo"', () => {
     const frase = fraseDaJanela(kpisDaJanela([ponto('2026-01', 70), ponto('2026-02', 60)]), 'A lente Imprensa');
     expect(frase).toMatch(/^A lente Imprensa está em 60 em fevereiro de 2026, 5 pontos abaixo da média da janela \(65\)\./);
-    expect(frase).toMatch(/No período, caiu 10 pontos\.$/);
   });
 });
 

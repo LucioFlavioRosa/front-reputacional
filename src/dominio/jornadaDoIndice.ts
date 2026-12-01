@@ -543,26 +543,21 @@ export function resumoDa(serie: PontoDaSerie[]): string {
   if (medidos.length < 2) return 'Um mês só de série — ainda não há jornada para ler.';
 
   const notas = medidos.map((ponto) => ponto.isr as number);
-  const inicio = notas[0];
-  const fim = notas[notas.length - 1];
-  const diferenca = Math.abs(fim - inicio);
-  const sentido = fim >= inicio ? 'acima' : 'abaixo';
-  const pontos = diferenca === 1 ? 'ponto' : 'pontos';
-
   const minimo = Math.min(...notas);
   const maximo = Math.max(...notas);
   const doVale = medidos[notas.indexOf(minimo)];
   const doPico = medidos[notas.indexOf(maximo)];
 
-  const abertura =
-    `O índice fecha o período ${diferenca} ${pontos} ${sentido} de ` +
-    `${mesPorExtenso(medidos[0].mes)}.`;
+  //: A FRASE DE ABERTURA ("o índice fecha X pontos em relação a janeiro")
+  //: saiu por pedido (PPT "Considerações Painel KPIs e Risck", slide 22) —
+  //: não agregava muita informação. Sobra só o vale/pico, que já diz onde a
+  //: curva esteve mais baixa e mais alta no período.
   const vale = `O vale foi ${mesPorExtenso(doVale.mes)} (${minimo})`;
   // A SEGUNDA METADE SOME quando vale e pico caem no mesmo mês: "o vale foi
   // junho (58) e o pico, junho (58)" é uma frase que só um programa escreve.
   return doPico.mes === doVale.mes
-    ? `${abertura} ${vale}.`
-    : `${abertura} ${vale} e o pico, ${mesPorExtenso(doPico.mes)} (${maximo}).`;
+    ? `${vale}.`
+    : `${vale} e o pico, ${mesPorExtenso(doPico.mes)} (${maximo}).`;
 }
 
 /** Tudo o que a jornada desenha, já posicionado.
