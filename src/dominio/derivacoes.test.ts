@@ -391,6 +391,29 @@ describe('completarPeriodos por mês', () => {
     expect(serie.map((c) => c.mes)).toEqual(['2026-02', '2026-03']);
   });
 
+  it('descarta DOIS isolados em sequência no início, não só o primeiro', () => {
+    // Achado no painel de produção (02/12/2026, "sem filtros"): dois
+    // registros antigos próximos entre si (jan e mar de 2025) — o vão entre
+    // eles é pequeno, mas os dois ficam longe da base real (que só começa em
+    // 2026-02 e segue densa). Sem contar os dois lados do vão, o corte parava
+    // no primeiro par e enchia o eixo com um ano de meses vazios.
+    const dados = [
+      interacao({ data_interacao: '2025-01-08' }),
+      interacao({ data_interacao: '2025-03-10' }),
+      interacao({ data_interacao: '2026-02-10' }),
+      interacao({ data_interacao: '2026-03-15' }),
+      interacao({ data_interacao: '2026-04-20' }),
+    ];
+    const serie = completarPeriodos(
+      serieMensal(dados, [{ chave: 'imprensa', rotulo: 'Imprensa', cor: '#000' }], () => [
+        'imprensa',
+      ]),
+      'mes',
+    );
+
+    expect(serie.map((c) => c.mes)).toEqual(['2026-02', '2026-03', '2026-04']);
+  });
+
   it('preenche um vão grande normalmente quando ele NÃO é o início da série', () => {
     // O vão de 6 meses aqui fica entre a segunda e a terceira coluna, não
     // entre a primeira e a segunda — o corte só olha o início, então este
