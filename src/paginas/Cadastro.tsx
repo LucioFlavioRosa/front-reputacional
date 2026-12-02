@@ -76,6 +76,35 @@ import { GUIA_DO_CADASTRO } from '@/dominio/guiaDoCadastro';
 //: TÍTULO MAIOR NESTA TELA, de propósito — "Antes"/"Depois" são as únicas
 //: onde alguém passa vários minutos preenchendo, e não só lendo; o padrão de
 //: `Secao` (21px) continua valendo no resto do produto.
+//: OS MESMOS LIMITES DE `Interacao.revalidar` (back, ANOS_NO_PASSADO_PERMITIDOS/
+//: ANOS_NO_FUTURO_PERMITIDOS) — achado em produção (02/12/2026): um dígito a
+//: mais no ano (2926 em vez de 2026) sumia na ordenação por data mais recente
+//: e derrubava o Painel inteiro. O backend recusa de qualquer jeito; isto só
+//: impede o seletor nativo de oferecer o erro, em vez de deixar digitar e
+//: só descobrir no envio.
+export function limitesDaDataDeInteracao(hoje = new Date()): { min: string; max: string } {
+  const ano = hoje.getFullYear();
+  return { min: `${ano - 15}-01-01`, max: `${ano + 3}-12-31` };
+}
+
+//: MESMOS LIMITES, EM MENSAGEM — o `min`/`max` do input não barra quem digita
+//: direto nos segmentos do seletor nativo (só desabilita a escolha pelo
+//: calendário), e o erro do backend só aparece depois de tentar salvar. Acusa
+//: aqui, no próprio campo, assim que o ano sai da janela.
+export function erroDaDataDeInteracao(quando: string, hoje = new Date()): string | null {
+  if (!quando) return null;
+  const ano = Number(quando.slice(0, 4));
+  if (!Number.isFinite(ano)) return null;
+  const { min, max } = limitesDaDataDeInteracao(hoje);
+  if (ano < Number(min.slice(0, 4))) {
+    return `Data da interação muito antiga: ${quando}. Confira se o ano não está digitado errado.`;
+  }
+  if (ano > Number(max.slice(0, 4))) {
+    return `Data da interação muito no futuro: ${quando}. Confira se o ano não está digitado errado.`;
+  }
+  return null;
+}
+
 const ESTILO_DO_TITULO_DO_CADASTRO: CSSProperties = { fontSize: 24 };
 
 //: O CHIP DE SEMPRE, só maior — "Tipo de registro" e "Área(s)" são escolhas
@@ -838,12 +867,17 @@ export function Cadastro({
 
       <Secao titulo="3. Identificação" estiloDoTitulo={ESTILO_DO_TITULO_DO_CADASTRO}>
         <div className="grade grade--2" style={{ gap: 16 }}>
-          <Campo rotulo="Data da interação" obrigatorio>
+          <Campo
+            rotulo="Data da interação"
+            obrigatorio
+            erro={erroDaDataDeInteracao(form.data_interacao)}
+          >
             <input
               type="date"
               style={estiloDeEntrada}
               value={form.data_interacao}
               onChange={(evento) => trocarData(evento.target.value)}
+              {...limitesDaDataDeInteracao()}
             />
           </Campo>
 
@@ -1546,7 +1580,8 @@ export function Cadastro({
             // de existir que da para anexar arquivo, porque a pasta e dele.
             !form.data_interacao ||
             !form.instituicao_id ||
-            !form.uf
+            !form.uf ||
+            Boolean(erroDaDataDeInteracao(form.data_interacao))
           }
         >
           {enviando ? 'Salvando…' : id ? 'Salvar alterações' : 'Salvar interação'}
