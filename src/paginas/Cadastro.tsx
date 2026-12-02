@@ -96,11 +96,14 @@ export function erroDaDataDeInteracao(quando: string, hoje = new Date()): string
   const ano = Number(quando.slice(0, 4));
   if (!Number.isFinite(ano)) return null;
   const { min, max } = limitesDaDataDeInteracao(hoje);
+  //: dd/mm/aaaa na mensagem, não o "aaaa-mm-dd" cru do input nativo — é a
+  //: data que a pessoa acabou de digitar, não um formato de banco.
+  const legivel = dataCompleta(quando);
   if (ano < Number(min.slice(0, 4))) {
-    return `Data da interação muito antiga: ${quando}. Confira se o ano não está digitado errado.`;
+    return `Data da interação muito antiga: ${legivel}. Confira se o ano não está digitado errado.`;
   }
   if (ano > Number(max.slice(0, 4))) {
-    return `Data da interação muito no futuro: ${quando}. Confira se o ano não está digitado errado.`;
+    return `Data da interação muito no futuro: ${legivel}. Confira se o ano não está digitado errado.`;
   }
   return null;
 }

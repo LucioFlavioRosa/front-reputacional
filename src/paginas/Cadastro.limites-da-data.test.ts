@@ -19,6 +19,11 @@ describe('erroDaDataDeInteracao', () => {
     expect(erroDaDataDeInteracao('1926-11-25', HOJE)).toMatch(/muito antiga/);
   });
 
+  it('mostra a data em dd/mm/aaaa, não o formato cru do input', () => {
+    expect(erroDaDataDeInteracao('2926-11-25', HOJE)).toContain('25/11/2926');
+    expect(erroDaDataDeInteracao('2926-11-25', HOJE)).not.toContain('2926-11-25');
+  });
+
   it('nao acusa data dentro da janela, nem campo vazio', () => {
     expect(erroDaDataDeInteracao('2026-12-02', HOJE)).toBeNull();
     expect(erroDaDataDeInteracao('2015-01-01', HOJE)).toBeNull();
