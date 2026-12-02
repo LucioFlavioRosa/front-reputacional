@@ -792,21 +792,31 @@ const LIMITE_DE_VAO_ANTES_DE_CORTAR = 3;
  *  KPIs e em qualquer tela que não seja este gráfico; só não força o eixo
  *  deste componente a se esticar até ele.
  *
- *  Só corta do INÍCIO, e um de cada vez: um vão grande no MEIO ou no FIM da
- *  série continua sendo preenchido normalmente — é o comportamento que já
- *  existia, e que faz sentido para atividade que para e recomeça dentro do
- *  período em curso. */
+ *  Só corta do INÍCIO: um vão grande no MEIO ou no FIM da série continua
+ *  sendo preenchido normalmente — é o comportamento que já existia, e que faz
+ *  sentido para atividade que para e recomeça dentro do período em curso.
+ *
+ *  E SÓ CORTA QUANDO O QUE SOBRA DEPOIS É CLARAMENTE MAIOR que o que está
+ *  saindo — achado em produção (02/12/2026, "sem filtros"): dois registros
+ *  antigos e próximos ENTRE SI, mas os dois longe da base de verdade,
+ *  driblavam a versão anterior desta função (ela só olhava o vão até o
+ *  PRÓXIMO ponto — pequeno entre os dois isolados — e parava aí, achando que
+ *  a série real já tinha começado). Contar os dois lados do vão resolve isto
+ *  sem arriscar cortar um vão genuíno perto do FIM da série: um ponto tardio
+ *  sozinho (ver o teste "preenche um vão grande... quando ele NÃO é o
+ *  início") deixaria só 1 do lado de cá contra 2 do lado de lá — não é
+ *  maioria, e por isso não corta. */
 function cortarVaoInicial(
   colunas: ColunaMensal[],
   granularidade: Granularidade,
 ): ColunaMensal[] {
   let inicio = 0;
-  while (
-    inicio < colunas.length - 1 &&
-    distanciaEntrePeriodos(colunas[inicio].mes, colunas[inicio + 1].mes, granularidade) >
-      LIMITE_DE_VAO_ANTES_DE_CORTAR
-  ) {
-    inicio += 1;
+  for (let i = inicio; i < colunas.length - 1; i++) {
+    const vao = distanciaEntrePeriodos(colunas[i].mes, colunas[i + 1].mes, granularidade);
+    if (vao <= LIMITE_DE_VAO_ANTES_DE_CORTAR) continue;
+    const cortados = i + 1 - inicio;
+    const restantes = colunas.length - (i + 1);
+    if (restantes > cortados) inicio = i + 1;
   }
   return colunas.slice(inicio);
 }
