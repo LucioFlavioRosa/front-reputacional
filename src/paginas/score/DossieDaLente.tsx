@@ -419,16 +419,6 @@ function Conteudo({
           do índice, logo acima, já mostra a nota e a variação da lente. */}
       {LENTES_DE_CLIPPING.includes(dossie.codigo) ? null : <Destaque dossie={dossie} />}
       <Evolucao dossie={dossie} />
-      {/* "ÚLTIMAS MATÉRIAS", logo abaixo do mês — por pedido (PPT "Considerações
-          Painel KPIs e Risck", slide 10): o popup que a coluna da Evolução abria
-          repetia o resto da home; só esta lista era exclusiva dele. Reage ao
-          mesmo filtro da tela, então já nasce filtrável (mesmo slide). */}
-      <BlocoAmplo
-        titulo="Últimas matérias"
-        bloco={dossie.ultimas_materias}
-        filtro={filtro}
-        aoAprofundar={aoAprofundar}
-      />
 
       {/* N1 › N2 › N3 E O MAPA POR UF, por pedido, no lugar de "Drivers e
           riscos" e "Temas mais falados": os três níveis da taxonomia lado a
@@ -634,6 +624,18 @@ function Conteudo({
           />
         ))
       )}
+
+      {/* "MATÉRIAS RECENTES", no final da página — por pedido (PPT "Considerações
+          Painel KPIs e Risck", slide 27): ela chegou junto do fim do popup do
+          mês (slide 10) com lugar logo abaixo da Evolução, mas o pedido
+          seguinte pediu o bloco lá embaixo, perto de "Sinais do período".
+          Reage ao mesmo filtro da tela, então continua filtrável. */}
+      <BlocoAmplo
+        titulo="Matérias Recentes"
+        bloco={dossie.ultimas_materias}
+        filtro={filtro}
+        aoAprofundar={aoAprofundar}
+      />
 
       <SinaisDoPeriodo dossie={dossie} />
     </>

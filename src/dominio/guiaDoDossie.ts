@@ -84,6 +84,6 @@ export const GUIA_DO_BLOCO: Record<string, string> = {
   //: aprofundamento (ver `RecorteDaLente.tsx`), que continua existindo e
   //: continua reaproveitando a mesma leitura (`materias_recentes`), só sem
   //: consultar este guia (o cabeçalho de lá não tem "?").
-  'Últimas matérias':
+  'Matérias Recentes':
     'Lista das matérias mais recentes desta lente no mês — a mesma fonte que forma a nota. Reage ao filtro da tela: com um recorte ativo (tier, veículo, atributo...), mostra só as matérias daquele recorte.',
 };

@@ -261,7 +261,7 @@ const pontosEmTexto = (n: number) => `${n} ${n === 1 ? 'ponto' : 'pontos'}`;
  *  `sujeito` é quem a frase descreve — "O índice" na Visão geral, "A lente
  *  Imprensa" dentro da lente. A frase muda com a janela, junto dos cartões. */
 export function fraseDaJanela(kpis: KpisDaJanela, sujeito = 'O índice'): string {
-  const { atual, media, pico, vale, variacao } = kpis;
+  const { atual, media, pico, vale } = kpis;
   if (!atual) return 'Sem mês medido nesta janela.';
 
   let frase = `${sujeito} está em ${atual.valor} em ${atual.rotuloDoMes}`;
@@ -280,13 +280,11 @@ export function fraseDaJanela(kpis: KpisDaJanela, sujeito = 'O índice'): string
     partes.push(`O pico foi ${pico.valor}, em ${pico.rotuloDoMes}.`);
   }
 
-  if (variacao) {
-    partes.push(
-      variacao.sentido === 'estavel'
-        ? 'No período, ficou estável.'
-        : `No período, ${variacao.sentido === 'alta' ? 'subiu' : 'caiu'} ${pontosEmTexto(Math.abs(variacao.pontos))}.`,
-    );
-  }
+  //: "NO PERÍODO, SUBIU/CAIU N PONTOS" SAIU daqui por pedido (PPT
+  //: "Considerações Painel KPIs e Risck", slide 22) — a mesma informação já
+  //: está no card "Variação no período", ao lado, com mais detalhe (de qual
+  //: mês a qual mês). `variacao` segue no parâmetro: `CartoesDaJanela` ainda
+  //: lê `kpis.variacao` direto pro card.
   return partes.join(' ');
 }
 
