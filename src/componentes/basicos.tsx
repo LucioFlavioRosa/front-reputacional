@@ -736,6 +736,7 @@ export function Campo({
   rotulo,
   children,
   dica,
+  erro,
   ajuda,
   aoLadoDoRotulo,
   obrigatorio,
@@ -744,6 +745,12 @@ export function Campo({
   children: ReactNode;
   /** Texto curto, sempre visível, embaixo do campo. */
   dica?: string;
+  /** PROBLEMA DESTE CAMPO, embaixo dele, em vermelho — e não só no banner do
+   *  topo da tela. Achado em produção (02/12/2026): um erro de digitação na
+   *  data só avisava lá em cima, e quem preenche um cadastro longo segue o
+   *  olhar campo a campo, não volta ao topo a cada tecla. Substitui a `dica`
+   *  enquanto presente — o problema é mais urgente que a explicação. */
+  erro?: string | null;
   /** Explicação mais longa, num "?" ao lado do rótulo. Só para o campo que
    *  pode confundir; o resto fica só com o rótulo (e, se couber, a `dica`). */
   ajuda?: string;
@@ -770,7 +777,14 @@ export function Campo({
         {aoLadoDoRotulo}
       </span>
       {children}
-      {dica ? (
+      {erro ? (
+        <span
+          role="alert"
+          style={{ display: 'block', fontSize: 11, color: 'var(--erro-fg)', marginTop: 4 }}
+        >
+          {erro}
+        </span>
+      ) : dica ? (
         <span
           style={{ display: 'block', fontSize: 11, color: 'var(--cinza-2)', marginTop: 4 }}
         >
