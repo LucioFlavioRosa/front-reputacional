@@ -248,7 +248,7 @@ export function AprofundarNoRisco({
             <Degrau
               titulo={
                 nivel.chave === 'bloco'
-                  ? 'Dentro deste recorte · por pilar (N1)'
+                  ? 'Dentro deste recorte · por atributo (N1)'
                   : nivel.chave === 'macro'
                     ? 'Dentro deste recorte · por tema estratégico (N2)'
                     : 'Dentro deste recorte · por subtema (N3)'
