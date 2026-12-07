@@ -223,6 +223,16 @@ export function ExploradorDeVeiculos({
 
             <div className="grade grade--3" style={{ gap: 20 }}>
               <Coluna titulo="Tier do veículo × sentimento" quantos={tiers.length}>
+                {/* AVISO DE ESCALA (achado da Aegea, PPT Leva 2, slide 14): o
+                    texto de Sinais fala em %, e esta barra em volume — sem
+                    isto, um tier com muito mais matérias (mas % negativo
+                    menor) parece "mais negativo" por ter a faixa vermelha
+                    fisicamente maior. Não mexe no cálculo de nenhum dos
+                    dois; só nomeia a diferença de escala entre eles. */}
+                <p style={{ fontSize: 11.5, color: 'var(--cinza-2)', margin: '0 0 8px' }}>
+                  Volume de matérias por tier, com a composição de sentimento dentro da barra. O
+                  comprimento representa quantidade, não percentual.
+                </p>
                 <ColunasEmpilhadas
                   semLegenda
                   rotuloEmCima
