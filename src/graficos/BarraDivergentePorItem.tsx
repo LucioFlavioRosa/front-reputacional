@@ -69,6 +69,13 @@ export function BarraDivergentePorItem({
         const positivo = item.score >= 0;
         const largura = Math.min(50, Math.abs(item.score) / 2);
         const selecionado = ativo === item.chave;
+        //: A PONTA DO SELO (score ±100) CAI EM 0% OU 100% — bem na borda da
+        //: faixa. Centralizado ali (`translateX(-50%)`), metade do número
+        //: ("+100") sai da faixa e esbarra no `overflowX: hidden` do
+        //: container que rola (`ExploradorDeVeiculos`), cortando o texto. O
+        //: TRILHO continua indo até a ponta de verdade — só o SELO, que é só
+        //: rótulo, recua 8 pontos da borda pra sempre caber inteiro.
+        const posicaoDoSelo = Math.min(92, Math.max(8, item.score !== 0 ? (positivo ? 50 + largura : 50 - largura) : 50));
 
         return (
           <div
@@ -167,7 +174,7 @@ export function BarraDivergentePorItem({
                   style={{
                     position: 'absolute',
                     bottom: '100%',
-                    left: `${item.score !== 0 ? (positivo ? 50 + largura : 50 - largura) : 50}%`,
+                    left: `${posicaoDoSelo}%`,
                     transform: 'translateX(-50%)',
                     display: 'flex',
                     flexDirection: 'column',
